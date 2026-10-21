@@ -1,8 +1,5 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { FaqForm } from "@/features/admin/components/organisms/faq-form";
 import { DEFAULT_FAQ_TYPE, getFaqTypeLabel, isFaqType } from "@/features/admin/config/faq-config";
 import { useCreateFaq, useUpdateFaq } from "@/features/admin/hooks/mutations/use-faq-mutations";
@@ -10,6 +7,9 @@ import { useFaqDetail } from "@/features/admin/hooks/queries/use-faq-detail";
 import { Button } from "@/shared/components/ui/button";
 import { ROUTES } from "@/shared/config/routes";
 import type { FaqPayload } from "@/shared/types/faq";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 export default function AdminFaqFormPage() {
   const router = useRouter();
@@ -37,15 +37,7 @@ export default function AdminFaqFormPage() {
     router.push(`${ROUTES.ADMIN.FAQS}?type=${payload.type}`);
   };
 
-  if (isEditMode && loading) {
-    return (
-      <div className="p-6">
-        <div className="rounded-lg border bg-background p-6 shadow">Đang tải FAQ...</div>
-      </div>
-    );
-  }
-
-  if (isEditMode && (isError || !faq)) {
+  if (isEditMode && !loading && (isError || !faq)) {
     return (
       <div className="p-6">
         <div className="rounded-lg border bg-background p-6 shadow">
@@ -84,6 +76,7 @@ export default function AdminFaqFormPage() {
           faq={faq}
           isSubmitting={createMutation.isPending || updateMutation.isPending}
           onSubmit={handleSubmit}
+          isLoading={loading}
         />
       </div>
     </div>

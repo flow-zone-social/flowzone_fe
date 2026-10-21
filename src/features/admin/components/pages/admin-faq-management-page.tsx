@@ -1,9 +1,5 @@
 "use client";
 
-import { Pencil, PlusIcon } from "lucide-react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
 import { FaqDeleteDialog } from "@/features/admin/components/molecules/faq-delete-dialog";
 import {
   DEFAULT_FAQ_TYPE,
@@ -16,10 +12,15 @@ import { useFaqsByType } from "@/features/admin/hooks/queries/use-faqs";
 import { DataTable } from "@/shared/components/molecules/data-table";
 import { SearchBar } from "@/shared/components/molecules/search-bar";
 import { Button } from "@/shared/components/ui/button";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ROUTES } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/utils";
 import type { FaqResponse } from "@/shared/types/faq";
+import { Pencil, PlusIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 
 const headers = ["Tên", "Mô tả", "Loại", "Lượt xem", "Đánh giá", "Điểm TB", "Hành động"];
 
@@ -89,7 +90,8 @@ export default function AdminFaqManagementPage() {
               data={isError ? [] : filteredFaqs}
               emptyText={isError ? "Không thể tải dữ liệu FAQ" : getFaqTypeEmptyText(activeType)}
               getRowKey={(faq) => faq.id}
-              rowClassName={() => "hover:bg-secondary border-t transition"}
+              rowClassName={() => "hover:bg-secondary border-t transition-colors"}
+              skeleton={() => <Skeleton className="ps-2 pe-4 py-5 fs-xs text-gray"></Skeleton>}
               renderRow={(faq, index) => (
                 <>
                   <td align="center" className="ps-2 pe-4 py-5 fs-xs text-gray">
@@ -115,8 +117,8 @@ export default function AdminFaqManagementPage() {
                     <div className="flex items-center justify-center gap-2">
                       <Button
                         asChild
-                        type="button"
-                        className={cn("btn-transparent border !size-8")}
+                        variant={"outline"}
+                        className={cn("btn-transparent border size-8!")}
                         title="Sửa FAQ"
                       >
                         <Link href={ROUTES.ADMIN.FAQ_EDIT(faq.id)}>

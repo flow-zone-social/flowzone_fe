@@ -17,7 +17,7 @@ import { cn } from "@/shared/lib/utils";
 import { ownerAccountStore } from "@/shared/stores/owner-account-store";
 import { popupNotificationtStore, usePopupStore } from "@/shared/stores/popup-store";
 import { selectTotalUnread, useConversationStore } from "@/shared/stores/use-conversation-store";
-import { SearchIcon } from "lucide-react";
+import { Map, SearchIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -107,7 +107,7 @@ export function Sidebar() {
           </Button>
 
           {/* Follow */}
-          <Button
+          {/* <Button
             variant="ghost"
             className={cn(ITEM, pathname === ROUTES.FOLLOW && "bg-accent")}
             onClick={() => handleNavigate(ROUTES.FOLLOW)}
@@ -118,7 +118,7 @@ export function Sidebar() {
             <span className={cn(LABEL, pathname === ROUTES.FOLLOW && "font-semibold")}>
               Theo dõi
             </span>
-          </Button>
+          </Button> */}
 
           {/* Search */}
           <Button
@@ -167,6 +167,14 @@ export function Sidebar() {
               </span>
             </IconSlot>
             <span className={LABEL}>Thông báo</span>
+          </Button>
+
+          {/* Explore */}
+          <Button variant="ghost" className={ITEM} onClick={handleOpenCreatePost}>
+            <IconSlot>
+              <Map className="size-6.5" />
+            </IconSlot>
+            <span className={LABEL}>Khám phá</span>
           </Button>
 
           {/* Create post */}

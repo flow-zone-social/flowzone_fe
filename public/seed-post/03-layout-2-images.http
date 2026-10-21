@@ -1,0 +1,623 @@
+@baseUrl = http://localhost:8080/api/v1
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMWEwMTYwYS1jNzFkLTdhZTAtODkzZC01ZjI1OTU4MGU1OTgiLCJleHAiOjE3OTE1ODE3MDUsImlhdCI6MTc5MTU4MTUyNSwic2NvcGUiOiJVU0VSIn0.URVBPqNv5d6k-DR8g5Ng5asJzczFfFbbg-mzvvtdALQ
+@userId = 01a0160a-c71d-7ae0-893d-5f259580e598
+
+### [Du lịch / phong cảnh] Hai khung cảnh, hai cảm xúc khác nhau trong cùng... - Post travel-02
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai khung cảnh, hai cảm xúc khác nhau trong cùng một chuyến đi.
+
+Đi để thấy thế giới rộng hơn mình tưởng.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai khung cảnh, hai cảm xúc khác nhau trong cùng một chuyến đi.</p><p>Đi để thấy thế giới rộng hơn mình tưởng.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-02-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-02-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-02-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-02-2.jpg
+--WebAppBoundary--
+
+### [Biển] Biển chiều nay lặng như chưa từng có chuyện gì x... - Post beach-02
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Biển chiều nay lặng như chưa từng có chuyện gì xảy ra.
+
+Ngồi đây lâu một chút cũng không ai trách.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Biển chiều nay lặng như chưa từng có chuyện gì xảy ra.</p><p>Ngồi đây lâu một chút cũng không ai trách.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-02-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-02-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-02-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-02-2.jpg
+--WebAppBoundary--
+
+### [Núi / trekking] Hai góc nhìn từ cùng một cung đường trekking. - Post mountain-02
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai góc nhìn từ cùng một cung đường trekking.
+
+Núi luôn biết cách làm mình thấy bản thân nhỏ bé mà bình yên.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai góc nhìn từ cùng một cung đường trekking.</p><p>Núi luôn biết cách làm mình thấy bản thân nhỏ bé mà bình yên.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-02-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-02-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-02-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-02-2.jpg
+--WebAppBoundary--
+
+### [Ẩm thực] Hai món, một bữa, không biết nên khen món nào tr... - Post food-02
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai món, một bữa, không biết nên khen món nào trước.
+
+Ăn ngon thật sự là một dạng hạnh phúc nhỏ mỗi ngày.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai món, một bữa, không biết nên khen món nào trước.</p><p>Ăn ngon thật sự là một dạng hạnh phúc nhỏ mỗi ngày.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-02-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-02-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-02-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-02-2.jpg
+--WebAppBoundary--
+
+### [Sự kiện / sinh nhật] Hai khoảnh khắc đáng nhớ nhất của buổi tiệc tối ... - Post event-02
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai khoảnh khắc đáng nhớ nhất của buổi tiệc tối qua.
+
+Vui vì có mọi người ở đây cùng mình.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai khoảnh khắc đáng nhớ nhất của buổi tiệc tối qua.</p><p>Vui vì có mọi người ở đây cùng mình.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-02-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-02-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-02-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-02-2.jpg
+--WebAppBoundary--
+
+### [Cà phê / quán xá] Đổi gió sang một quán mới, không gian yên tĩnh h... - Post coffee-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Đổi gió sang một quán mới, không gian yên tĩnh hợp để ngồi làm việc cả buổi chiều.
+
+Cà phê ngon là một nửa, chỗ ngồi thoải mái là nửa còn lại.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Đổi gió sang một quán mới, không gian yên tĩnh hợp để ngồi làm việc cả buổi chiều.</p><p>Cà phê ngon là một nửa, chỗ ngồi thoải mái là nửa còn lại.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="coffee-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/coffee-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="coffee-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/coffee-04-2.jpg
+--WebAppBoundary--
+
+### [Thú cưng] Hai biểu cảm trong một buổi chiều rong chơi ngoà... - Post pet-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai biểu cảm trong một buổi chiều rong chơi ngoài sân.
+
+Chỉ cần nhìn boss vui là mình cũng vui theo.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai biểu cảm trong một buổi chiều rong chơi ngoài sân.</p><p>Chỉ cần nhìn boss vui là mình cũng vui theo.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="pet-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/pet-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="pet-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/pet-04-2.jpg
+--WebAppBoundary--
+
+### [Gia đình / bạn bè] Picnic cuối tuần cùng nhóm bạn thân, đơn giản mà... - Post family-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Picnic cuối tuần cùng nhóm bạn thân, đơn giản mà vui hết nấc.
+
+Đồ ăn mang theo không nhiều nhưng tiếng cười thì không thiếu.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Picnic cuối tuần cùng nhóm bạn thân, đơn giản mà vui hết nấc.</p><p>Đồ ăn mang theo không nhiều nhưng tiếng cười thì không thiếu.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="family-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/family-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="family-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/family-04-2.jpg
+--WebAppBoundary--
+
+### [Thể thao / yoga] Hai tư thế yoga mình đang cố tập cho quen mỗi sá... - Post fitness-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai tư thế yoga mình đang cố tập cho quen mỗi sáng.
+
+Chưa đẹp lắm nhưng cứ kiên trì thì sẽ ổn hơn.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai tư thế yoga mình đang cố tập cho quen mỗi sáng.</p><p>Chưa đẹp lắm nhưng cứ kiên trì thì sẽ ổn hơn.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="fitness-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/fitness-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="fitness-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/fitness-04-2.jpg
+--WebAppBoundary--
+
+### [Công việc / học tập] Buổi học nhóm cuối cùng trước kỳ thi, ai cũng cố... - Post work-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Buổi học nhóm cuối cùng trước kỳ thi, ai cũng cố gắng hết sức.
+
+Mệt nhưng vui vì không phải tự mình chiến đấu một mình.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Buổi học nhóm cuối cùng trước kỳ thi, ai cũng cố gắng hết sức.</p><p>Mệt nhưng vui vì không phải tự mình chiến đấu một mình.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="work-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/work-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="work-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/work-04-2.jpg
+--WebAppBoundary--
+
+### [Thời trang] Hai set đồ mình đổi qua trong ngày hôm nay. - Post fashion-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai set đồ mình đổi qua trong ngày hôm nay.
+
+Không theo trend gì cả, chỉ mặc những gì khiến mình thấy tự tin.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai set đồ mình đổi qua trong ngày hôm nay.</p><p>Không theo trend gì cả, chỉ mặc những gì khiến mình thấy tự tin.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="fashion-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/fashion-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="fashion-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/fashion-04-2.jpg
+--WebAppBoundary--
+
+### [Nghệ thuật / nhiếp ảnh] Hai tấm chụp cùng một buổi đi dạo với máy film. - Post art-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai tấm chụp cùng một buổi đi dạo với máy film.
+
+Chụp film chậm hơn nhưng lại khiến mình trân trọng từng khung hình hơn.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai tấm chụp cùng một buổi đi dạo với máy film.</p><p>Chụp film chậm hơn nhưng lại khiến mình trân trọng từng khung hình hơn.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="art-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/art-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="art-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/art-04-2.jpg
+--WebAppBoundary--
+
+### [Thành phố về đêm] Hai góc nhìn thành phố lúc lên đèn. - Post city-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai góc nhìn thành phố lúc lên đèn.
+
+Thích cái cảm giác đứng giữa dòng người tấp nập mà vẫn thấy bình yên lạ.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai góc nhìn thành phố lúc lên đèn.</p><p>Thích cái cảm giác đứng giữa dòng người tấp nập mà vẫn thấy bình yên lạ.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="city-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/city-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="city-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/city-04-2.jpg
+--WebAppBoundary--
+
+### [Thiên nhiên / hoa] Hai góc khu vườn mình hay ghé mỗi sáng sớm. - Post nature-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai góc khu vườn mình hay ghé mỗi sáng sớm.
+
+Chỉ cần vài phút đứng giữa cây cỏ là thấy đầu óc thư giãn hẳn.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai góc khu vườn mình hay ghé mỗi sáng sớm.</p><p>Chỉ cần vài phút đứng giữa cây cỏ là thấy đầu óc thư giãn hẳn.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="nature-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/nature-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="nature-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/nature-04-2.jpg
+--WebAppBoundary--
+
+### [Sách] Hai cuốn sách mình đang đọc song song tuần này. - Post book-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai cuốn sách mình đang đọc song song tuần này.
+
+Đọc chậm một chút nhưng thấm được nhiều điều hơn.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai cuốn sách mình đang đọc song song tuần này.</p><p>Đọc chậm một chút nhưng thấm được nhiều điều hơn.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="book-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/book-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="book-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/book-04-2.jpg
+--WebAppBoundary--
+
+### [Công nghệ] Hai góc setup bàn làm việc mình vừa dọn lại. - Post tech-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai góc setup bàn làm việc mình vừa dọn lại.
+
+Gọn gàng hơn giúp mình tập trung làm việc tốt hơn hẳn.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai góc setup bàn làm việc mình vừa dọn lại.</p><p>Gọn gàng hơn giúp mình tập trung làm việc tốt hơn hẳn.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="tech-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/tech-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="tech-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/tech-04-2.jpg
+--WebAppBoundary--
+
+### [Xe / road trip] Hai điểm dừng chân trong chuyến đi xe máy cuối t... - Post vehicle-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai điểm dừng chân trong chuyến đi xe máy cuối tuần.
+
+Đường dài nhưng cảnh đẹp thì không thấy mệt.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai điểm dừng chân trong chuyến đi xe máy cuối tuần.</p><p>Đường dài nhưng cảnh đẹp thì không thấy mệt.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="vehicle-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/vehicle-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="vehicle-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/vehicle-04-2.jpg
+--WebAppBoundary--
+
+### [Mùa mưa / thu] Hai khung cảnh mùa thu mình bắt được trong một b... - Post rain-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai khung cảnh mùa thu mình bắt được trong một buổi chiều đi bộ.
+
+Thích cái không khí se lạnh đặc trưng của mùa này.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai khung cảnh mùa thu mình bắt được trong một buổi chiều đi bộ.</p><p>Thích cái không khí se lạnh đặc trưng của mùa này.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="rain-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/rain-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="rain-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/rain-04-2.jpg
+--WebAppBoundary--
+
+### [Động vật hoang dã] Hai khoảnh khắc hiếm gặp trong chuyến đi quan sá... - Post wildlife-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai khoảnh khắc hiếm gặp trong chuyến đi quan sát động vật hoang dã.
+
+Thiên nhiên hoang dã lúc nào cũng có cách làm mình thấy nhỏ bé.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai khoảnh khắc hiếm gặp trong chuyến đi quan sát động vật hoang dã.</p><p>Thiên nhiên hoang dã lúc nào cũng có cách làm mình thấy nhỏ bé.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="wildlife-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/wildlife-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="wildlife-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/wildlife-04-2.jpg
+--WebAppBoundary--
+
+### [Kiến trúc] Hai góc chụp cùng một công trình nhưng ánh sáng ... - Post architecture-04
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Hai góc chụp cùng một công trình nhưng ánh sáng khác hẳn.
+
+Kiến trúc cũ luôn có một sức hút riêng mà công trình mới khó có được.
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Hai góc chụp cùng một công trình nhưng ánh sáng khác hẳn.</p><p>Kiến trúc cũ luôn có một sức hút riêng mà công trình mới khó có được.</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="architecture-04-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/architecture-04-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="architecture-04-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/architecture-04-2.jpg
+--WebAppBoundary--

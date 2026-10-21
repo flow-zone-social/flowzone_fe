@@ -1,22 +1,34 @@
 "use client";
 
-import { postKeys } from "@/services/posts/post.key";
-import { getPosts } from "@/services/posts/posts-api";
+import { getProfilePost } from "@/services/profile/profile-api";
+import { profileKeys } from "@/services/profile/profile.key";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-const POSTS_TAB_INDEX = 0;
+interface PostsCursor {
+  lastItemId: string;
+  createdAt: string;
+}
 
-export function useProfilePosts(profilePostUserId?: string | null, currentTab?: number | null) {
+const INITIAL_CURSOR: PostsCursor = { lastItemId: "", createdAt: "" };
+
+export const POSTS_TAB_INDEX = 0;
+
+export function useProfilePosts(userId: string | null | undefined, currentTab: number | null) {
   const query = useInfiniteQuery({
-    queryKey: postKeys.profile(profilePostUserId ?? ""),
-    queryFn: ({ pageParam }) => getPosts(profilePostUserId as string, pageParam as number),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
-      lastPage?.data && lastPage.data.length > 0 ? (lastPageParam as number) + 1 : undefined,
-    enabled: !!profilePostUserId && currentTab === POSTS_TAB_INDEX,
+    queryKey: profileKeys.profilePosts(userId ?? ""),
+    queryFn: ({ pageParam }) => getProfilePost({ userId: userId as string, ...pageParam }),
+    initialPageParam: INITIAL_CURSOR,
+    getNextPageParam: (lastPage): PostsCursor | undefined => {
+      const items = lastPage?.data?.items ?? [];
+      const last = items[items.length - 1];
+      console.log("lastPage", lastPage);
+      if (!lastPage?.data?.hasMore || !last) return undefined;
+      return { lastItemId: last.id, createdAt: last.createDatetime };
+    },
+    enabled: !!userId && currentTab === POSTS_TAB_INDEX,
   });
 
-  const postsUser = query.data ? query.data.pages.flatMap((page) => page?.data ?? []) : null;
+  const postsUser = query.data ? query.data.pages.flatMap((page) => page?.data?.items ?? []) : null;
 
   return {
     postsUser,

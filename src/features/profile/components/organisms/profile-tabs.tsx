@@ -85,15 +85,16 @@ export function ProfileTabs({
       </div>
 
       <Carousel setApi={setCarouselApi} opts={{ watchDrag: true }}>
-        <CarouselContent className="ml-0">
+        <CarouselContent className="ml-0 min-h-73">
           {/* Tab 0: Posts */}
           <CarouselItem className="pl-0 pt-0.5 mx-auto md:pb-0 flex justify-center">
-            <PostList
-              posts={postsUser}
-              fetchPosts={fetchPostsUser}
-              hasMore={hasMorePosts}
-              cardStyle
-            />
+            {postsUser && postsUser.length > 0 ? (
+              <PostList posts={postsUser} fetchPosts={fetchPostsUser} hasMore={hasMorePosts} cardStyle />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2">
+                <span className="text-gray">Chưa có bài đăng nào</span>
+              </div>
+            )}
           </CarouselItem>
 
           {/* Tab 1: Pictures */}

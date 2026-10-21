@@ -1,10 +1,10 @@
 "use client";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
+import { cn } from "@/shared/lib/utils";
 import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { TableVirtuoso } from "react-virtuoso";
-import { LoadingIcon } from "@/shared/components/atoms/icon/icon";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
-import { cn } from "@/shared/lib/utils";
+import { Skeleton } from "../ui/skeleton";
 
 interface DataTableProps<T> {
   headers: string[];
@@ -17,6 +17,8 @@ interface DataTableProps<T> {
   showIndex?: boolean;
   className?: string;
   bodyClassName?: string;
+  skeleton?: () => ReactNode;
+  skeletonRowCount?: number;
 }
 
 export function DataTable<T>({
@@ -30,16 +32,18 @@ export function DataTable<T>({
   showIndex = true,
   className,
   bodyClassName,
+  skeleton,
+  skeletonRowCount = 8,
 }: DataTableProps<T>) {
   const totalCols = headers.length + (showIndex ? 1 : 0);
 
   return (
     <TableVirtuoso
-      className={cn("flex-grow min-h-[500px] max-h-[700px]", className)}
+      className={cn("grow min-h-125 max-h-175", className)}
       data={data}
       computeItemKey={(index, item) => getRowKey(item, index)}
       components={{
-        Table: (props) => <table {...props} className="w-full border-collapse" />,
+        Table: (props) => <table {...props} className="w-full table-fixed border-collapse" />,
         TableBody: (props) => <tbody {...props} className={bodyClassName ?? "cursor-pointer"} />,
         TableRow: ({ item, ...props }) => (
           <tr {...props} className={rowClassName?.(item, props["data-index"])} />
@@ -49,9 +53,15 @@ export function DataTable<T>({
             <tr>
               <td colSpan={totalCols}>
                 {loading ? (
-                  <div className="mx-auto w-fit py-10">
-                    <LoadingIcon />
-                  </div>
+                  skeleton ? (
+                    Array.from({ length: skeletonRowCount }).map((_, index) => (
+                      <div key={index}>{skeleton()}</div>
+                    ))
+                  ) : (
+                    <div className="mx-auto w-fit py-10">
+                      <Skeleton className="h-20 w-20"></Skeleton>
+                    </div>
+                  )
                 ) : (
                   emptyText && (
                     <Empty className="border-none py-10">

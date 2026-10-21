@@ -2,7 +2,7 @@ import type { FaqType } from "@/shared/types/faq";
 
 export const ROUTES = {
   ROOT: "/",
-  HOME: "/home",
+  HOME: "/",
   LOGIN: "/login",
   SIGNUP: "/signup",
   FORGOT_PASSWORD: "/forgot-password",
@@ -13,6 +13,7 @@ export const ROUTES = {
   MESSAGE: "/message",
   FOLLOW: "/follow",
   SEARCH: "/search",
+  EXPLORE: "/explore",
   OAUTH2_CALLBACK: "/oauth2/callback",
   GOOGLE_OAUTH_AUTHORIZE: "/oauth2/authorization/google",
   SETTING: {
@@ -38,9 +39,9 @@ export const ROUTES = {
 export const GUEST_ONLY_PATHS = [ROUTES.LOGIN, ROUTES.SIGNUP, ROUTES.FORGOT_PASSWORD] as const;
 
 export const USER_PATHS = [
-  ROUTES.HOME,
   ROUTES.FOLLOW,
   ROUTES.SEARCH,
+  ROUTES.EXPLORE,
   ROUTES.MESSAGE,
   ROUTES.PROFILE_BASE,
   ROUTES.POST_BASE,

@@ -1,5 +1,5 @@
 import { apiDelete, apiGet } from "@/services/core/api-service";
-import type { ApiResponse } from "@/shared/types/api-response";
+import type { ApiResponse, InfinityResponse } from "@/shared/types/api-response";
 import { PostResponse } from "@/shared/types/post";
 import type { AccountResponse } from "@/shared/types/profile";
 
@@ -7,8 +7,8 @@ export async function getOwnerProfile(): Promise<ApiResponse<AccountResponse> | 
   return apiGet<AccountResponse>("/profile");
 }
 
-export async function getProfile(userId: string): Promise<ApiResponse<AccountResponse> | null> {
-  return apiGet(`/profile?userId=${userId}`);
+export async function getProfile(follower_id: string): Promise<ApiResponse<AccountResponse> | null> {
+  return apiGet(`/profile/${follower_id}`);
 }
 
 export async function requestFollow(userId: string): Promise<ApiResponse<AccountResponse> | null> {
@@ -27,6 +27,20 @@ export async function getFollowing(): Promise<ApiResponse<AccountResponse> | nul
   return apiGet("/profile/follow/following");
 }
 
-export async function getProfilePost(): Promise<ApiResponse<PostResponse[]> | null> {
-  return apiGet("/profile/post");
+export async function getProfilePost({
+  userId,
+  lastItemId,
+  createdAt,
+}: {
+  userId: string;
+  lastItemId: string;
+  createdAt: string;
+}): Promise<ApiResponse<InfinityResponse<PostResponse[]>> | null> {
+  return apiGet<InfinityResponse<PostResponse[]>>("/profile/post", {
+    params: {
+      user_id: userId,
+      last_item: lastItemId,
+      created_at: createdAt,
+    },
+  });
 }

@@ -19,7 +19,7 @@ export default function ShowContent({ content }: ShowContentProps) {
     setOverflowing(el.scrollHeight > lineHeight * 5 + 1)
   }, [content])
 
-  const clampClass = expanded ? "" : "line-clamp-2"
+  const clampClass = expanded ? "" : "line-clamp-5"
 
   return (
     <div onClick={() => setExpanded((prev) => !prev)} className='cursor-pointer active:bg-secondary'>
@@ -27,7 +27,7 @@ export default function ShowContent({ content }: ShowContentProps) {
         (
           <div
             ref={ref}
-            className={cn("px-5 mb-1.5", clampClass)}
+            className={cn("px-5", clampClass)}
             dangerouslySetInnerHTML={{ __html: content.html }}
           />
         )

@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { profileKeys } from "@/services/profile/profile.key";
 import { getOwnerProfile, getProfile } from "@/services/profile/profile-api";
+import { profileKeys } from "@/services/profile/profile.key";
+import { useQuery } from "@tanstack/react-query";
 
 export function useOwnerProfile(enabled = true) {
   return useQuery({

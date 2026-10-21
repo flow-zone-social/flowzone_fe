@@ -43,6 +43,10 @@
 
   /* Custom brand color utilities */
   --color-brand: var(--primary-clr);
+  --color-primary-hover: var(--primary-hover-clr);
+  --color-primary-active: var(--primary-active-clr);
+  --color-primary-ghost: var(--primary-ghost-clr);
+  --color-primary-ghost-hover: var(--primary-ghost-hover-clr);
   --color-primary-text: var(--text-primary-clr);
   --color-txtWhite: var(--text-white);
   --color-txt-white: var(--text-white);
@@ -108,6 +112,7 @@
     --primary-hover-clr: hsl(23, 80%, 47%);
     --primary-active-clr: hsl(23, 80%, 44%);
     --primary-ghost-clr: hsl(22, 70%, 95%);
+    --primary-ghost-hover-clr: hsl(22, 70%, 90%);
     --primary-gradient-start: hsl(31, 100%, 50%);
     --primary-gradient-end: hsl(21, 100%, 50%);
     --primary-gradient-clr: linear-gradient(
@@ -186,7 +191,8 @@
 
     /* Custom dark overrides */
     --logo-clr: var(--text-primary-clr);
-    --primary-ghost-clr: hsl(22, 70%, 5%);
+    --primary-ghost-clr: hsl(22, 70%, 8%);
+    --primary-ghost-hover-clr: hsl(22, 70%, 13%);
     --secondary-clr: hsl(0, 0%, 18%);
     --secondary-hover-clr: hsl(0, 0%, 24%);
     --secondary-active-clr: hsl(0, 0%, 50%);

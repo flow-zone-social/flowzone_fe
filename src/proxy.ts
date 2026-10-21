@@ -14,9 +14,7 @@ const ADMIN_PREFIX = ROUTES.ADMIN.PREFIX;
 function getRoleFromToken(token: string | undefined): string | null {
   if (!token) return null;
   try {
-    const decoded = jwtDecode<JwtPayload>(token);
-    if (decoded.exp * 1000 < Date.now()) return null;
-    return decoded.scope;
+    return jwtDecode<JwtPayload>(token).scope;
   } catch {
     return null;
   }
@@ -33,7 +31,7 @@ export function proxy(request: NextRequest) {
   const isAdmin = role === "ADMIN";
   const isGuestPath = GUEST_ONLY_PATHS.some((p) => pathname.startsWith(p));
   const isAdminPath = pathname.startsWith(ADMIN_PREFIX);
-  const isUserPath = USER_PATHS.some((p) => pathname.startsWith(p));
+  const isUserPath = pathname === ROUTES.ROOT || USER_PATHS.some((p) => pathname.startsWith(p));
 
   if (!isLoggedIn && (isUserPath || isAdminPath)) {
     const url = request.nextUrl.clone();

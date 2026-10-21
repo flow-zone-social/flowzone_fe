@@ -18,7 +18,7 @@ yarn check        # prettier --write ./src && eslint ./src --fix (preferred over
 yarn lint         # eslint ./src
 yarn lint:fix     # eslint ./src --fix
 yarn format       # prettier --write ./src
-yarn type-check   # tsc --noEmit
+yarn typecheck    # tsc --noEmit
 yarn analyze      # ANALYZE=true next build (bundle analysis)
 pnpm dlx shadcn@latest add <name>   # add a shadcn primitive into src/shared/components/ui
 ```
@@ -26,47 +26,54 @@ pnpm dlx shadcn@latest add <name>   # add a shadcn primitive into src/shared/com
 - Package manager is `yarn` (`packageManager: yarn@1.22.22` in `package.json`), despite a stray `pnpm-workspace.yaml`.
 - There is no test runner configured in this repo.
 - Prettier (`.prettierrc.json`) formats; ESLint (`eslint.config.mjs`, based on `eslint-config-next`) lints — this replaced Biome, which was removed. `eslint-config-prettier` disables ESLint formatting rules so the two tools never fight over the same line.
-- Pre-commit: Husky + lint-staged (`*.{ts,tsx}` → `prettier --write` then `eslint --fix`, `*.{json,css,md}` → `prettier --write`). Commit messages follow Conventional Commits, enforced by commitlint.
+- `lint-staged` config exists in `package.json` (`*.{ts,tsx}` → `prettier --write` then `eslint --fix`, `*.{json,css,md}` → `prettier --write`) and `commitlint.config.js` defines Conventional Commits rules, but there is no `.husky/` directory or git hook wiring them up right now — don't assume commits are auto-linted or auto-formatted; run `yarn check` yourself before committing.
 
 ## Architecture
 
 ### Dependency direction (one-way, enforced)
 
 ```
-app/  →  features/<x>/  →  shared/
+app/  →  features/<x>/  →  services/<domain>/
+              ↓                    ↓
+            shared/  ←─────────────┘
 ```
 
-- `shared/` must never import from `features/`.
-- Features must not import another feature's internals — anything needed by 2+ features belongs in `shared/`.
+- `shared/` must never import from `features/` or `services/`.
+- Features must not import another feature's internals — anything needed by 2+ features belongs in `shared/` (state/UI) or `services/` (API calls). The one deliberate exception is `features/editor` — see below.
 - Cross-layer imports always use the `@/` alias; avoid deep relative imports (`../../../`).
 
 | Layer                  | Responsibility                                                                                                                                                                                                                              |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/`             | Routing only — thin pages/layouts that compose a feature's top-level component. Route groups `(auth)`, `(user)`, `(admin)` express access boundaries, not feature ownership; access is enforced in `src/proxy.ts`, not duplicated per-page. |
-| `src/features/<name>/` | Self-contained domain module: `api/`, `components/{atoms,molecules,organisms,pages}/`, `hooks/`, `stores/`, `types/`, `utils/`, plus `schemas/`/`config/` where relevant. Public surface exported through `index.ts`.                       |
-| `src/shared/`          | Infrastructure and code reused by 2+ features (axios setup, query client, cross-cutting Zustand stores, shadcn UI primitives, route config).                                                                                                |
+| `src/features/<name>/` | Self-contained domain module: `components/{atoms,molecules,organisms,pages}/`, `hooks/`, `stores/`, `types/`, `utils/`, plus `schemas/`/`config/` where relevant. Public surface is usually exported through `index.ts` (not consistently done — see `editor` below). |
+| `src/services/<domain>/` | All HTTP calls plus their TanStack Query key factories, one directory per **backend domain** (not per frontend feature) — e.g. `admin`, `auth`, `message`, `notifications`, `online`, `posts`, `profile`, `search`. Shared across any feature that needs that domain's data. |
+| `src/shared/`          | Infrastructure and code reused by 2+ features (Zustand stores, query client, shadcn UI primitives, route config) — everything except HTTP calls, which live in `services/`.                                                                |
 
-Current feature modules: `admin, auth, follow, home, message, post, profile, search, setting`.
+Current feature modules: `admin, auth, chatbox, editor, follow, home, message, notifications, post, profile, search, setting`.
+
+Two modules don't fit the "isolated domain" pattern — know these before assuming a feature only affects itself:
+
+- **`features/editor`** is a shared Tiptap rich-text editor with no `index.ts` barrel; it's imported via deep paths (`@/features/editor/components/organisms/editor-root`, `@/features/editor/preset/post-editor`, `@/features/editor/hooks/use-app-editor`) directly by `admin` (FAQ form), `message` (composer), and `post` (edit-post modal). Treat it as a cross-feature dependency, not admin- or post-owned.
+- **`notifications`** the name is shared by three unrelated things: `features/notifications/` (bell UI), `shared/stores/notification-store.ts` (client-side notification state), and `services/notifications/` (API + query keys). Don't assume one implies the others.
 
 ### Auth/role gate (`src/proxy.ts`)
 
 Reads `access-token`/`refresh-token` cookies, decodes the JWT with `jwt-decode` to get `scope` (role) and expiry, then redirects based on `GUEST_ONLY_PATHS`, `USER_PATHS`, and `ROUTES.ADMIN.PREFIX` (all defined in `src/shared/config/routes.ts`). Do not duplicate this redirect logic elsewhere unless there's a real need.
 
-### API layer — two tiers, not one
+### API layer — everything lives in `src/services/`
 
-All HTTP calls go through the non-throw wrappers in `src/shared/api/core/api-service.ts` (`apiGet/apiPost/apiPut/apiPatch/apiDelete`). Never import `axios` or the axios instance directly outside `src/shared/api/core/`.
+All HTTP calls go through the non-throw wrappers in `src/services/core/api-service.ts` (`apiGet/apiPost/apiPut/apiPatch/apiDelete`). Never import `axios` or the axios instance directly outside `src/services/core/`.
 
-- `src/shared/api/core/axios-instance.ts` — the single axios instance. Request interceptor attaches `Authorization: Bearer <token>` from the `access-token` cookie except for `PUBLIC_ENDPOINTS` (login/register/otp). Response interceptor handles 401 by refreshing via `POST /auth/refresh-token`, queuing concurrent requests while a refresh is in flight, and dispatching a `window` event `auth:expired` if the refresh itself fails.
-- `src/shared/api/core/api-service.ts` — **non-throw** contract: on failure, returns `error.response.data` or a caller-supplied fallback/`null`, it never throws. Callers must treat a falsy/`null` return as the failure case instead of wrapping calls in `try/catch`.
-- `src/shared/api/{admin,auth,notifications,posts,profile,routes}/` — API calls shared across 2+ features (e.g. `posts-api.ts` is used by `home`, `follow`, `post`, and `profile`).
-- `src/features/<x>/api/` — API calls owned by and used only within a single feature (e.g. `auth/api/login-api.ts`, `message/api/message-api.ts`).
+- `src/services/core/axios-instance.ts` — the single axios instance (`baseURL` from `NEXT_PUBLIC_API_DOMAIN`/`NEXT_PUBLIC_API_VERSION`, `withCredentials: true`). Request interceptor attaches `Authorization: Bearer <token>` from the `access-token` cookie except for `PUBLIC_ENDPOINTS` (login/register/send-otp/valid-otp). Response interceptor handles 401 by refreshing via `token-manager.ts` (`POST /auth/refresh-token`), queuing concurrent requests while a refresh is in flight, and dispatching a `window` event `auth:expired` if the refresh itself fails.
+- `src/services/core/api-service.ts` — **non-throw** contract: on failure, returns `error.response.data` or a caller-supplied `fallback` (a value or a `() => value` thunk), defaulting to `null`; it never throws. `apiGet` additionally swallows a canceled request (`CanceledError`) by returning `null`. Callers must treat a falsy/`null` return as the failure case instead of wrapping calls in `try/catch`.
+- `src/services/<domain>/` — one folder per backend domain, each holding its `*-api.ts` call functions and a colocated `<domain>.key.ts` TanStack Query key factory (e.g. `services/posts/posts-api.ts` + `services/posts/post.key.ts`, used by `home`, `follow`, `post`, and `profile`). There is no more per-feature `features/<x>/api/` directory — everything HTTP-related is consolidated here, organized by what the backend exposes rather than which frontend feature happens to call it.
 
-When adding a new API call, put it in `features/<x>/api/` unless it's already needed by another feature, in which case it belongs under `shared/api/`.
+When adding a new API call, check whether a matching domain folder already exists under `src/services/` before creating a new one.
 
 ### State management
 
-- **Server state → TanStack Query.** Query client factory: `src/shared/lib/query-client.ts` (`getQueryClient()` — new client per request on the server, singleton in the browser). Defaults: `staleTime: 5m`, `gcTime: 10m`, `retry: 2` (`0` for mutations), `refetchOnWindowFocus: false`. Query hooks live in `features/<x>/hooks/`; keys colocate with the feature (see `src/shared/lib/query-keys.ts` and `src/shared/keys/post.key.ts` for examples).
-- **Client/global state → Zustand.** Cross-cutting stores live in `src/shared/stores/` (`admin-store`, `message-store`, `notification-store`, `owner-account-store`, `popup-store`, `theme-store`, `valid-refresh-token-store`) — they're in `shared` specifically because the axios interceptor and proxy-adjacent code depend on them, and `shared` can't import from `features`. Feature-local stores go in `features/<x>/stores/` (most are currently empty placeholders; `home` is the one feature actually using a store today, at `features/home/store/timeline-store.ts` — note the singular `store/`, inconsistent with the `stores/` directory name used elsewhere).
+- **Server state → TanStack Query.** Query client factory: `src/shared/lib/query-client.ts` (`getQueryClient()` — new client per request on the server, singleton in the browser). Defaults: `staleTime: 5m`, `gcTime: 10m`, `retry: 2` (`0` for mutations), `refetchOnWindowFocus: false`. Query hooks live in `features/<x>/hooks/`; query keys colocate with their domain under `src/services/<domain>/<domain>.key.ts` (not in `shared/`).
+- **Client/global state → Zustand.** Cross-cutting stores live in `src/shared/stores/` (`admin-store`, `message-store`, `notification-store`, `owner-account-store`, `popup-store`, `theme-store`, `use-conversation-store`, `valid-refresh-token-store`, `websocket-store`) — they're in `shared` specifically because the axios interceptor and proxy-adjacent code depend on them, and `shared` can't import from `features`. Feature-local stores go in `features/<x>/stores/`; today only `home` has one (`features/home/stores/timeline-store.ts`) — every other feature has no `stores/` directory at all.
 - Never put server-fetched data into Zustand — that's TanStack Query's job.
 
 ### Providers

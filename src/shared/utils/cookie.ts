@@ -1,5 +1,3 @@
-const COOKIE_STORE_UNSUPPORTED_MESSAGE = "Cookie Store API is not supported in this environment";
-
 export function getCookie(name: string): string | null {
   if (typeof document === "undefined") {
     return null;
@@ -9,23 +7,17 @@ export function getCookie(name: string): string | null {
   return cookieValue ? decodeURIComponent(cookieValue) : null;
 }
 
-export async function setCookie(name: string, value: string, days: number): Promise<void> {
-  const expires = Date.now() + days * 864e5;
-  if (!window.cookieStore) {
-    throw new Error(COOKIE_STORE_UNSUPPORTED_MESSAGE);
+export function setCookie(name: string, value: string, days: number): void {
+  if (typeof document === "undefined") {
+    return;
   }
-  await window.cookieStore.set({
-    name,
-    value,
-    expires,
-    path: "/",
-    sameSite: "lax",
-  });
+  const expires = new Date(Date.now() + days * 864e5).toUTCString();
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
 }
 
-export async function deleteCookie(name: string): Promise<void> {
-  if (!window.cookieStore) {
-    throw new Error(COOKIE_STORE_UNSUPPORTED_MESSAGE);
+export function deleteCookie(name: string): void {
+  if (typeof document === "undefined") {
+    return;
   }
-  await window.cookieStore.delete({ name, path: "/" });
+  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
 }

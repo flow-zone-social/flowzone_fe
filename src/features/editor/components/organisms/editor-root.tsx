@@ -1,11 +1,9 @@
-import type { Editor } from "@tiptap/core"
+import type { Editor, Extensions } from "@tiptap/core"
 import { useEffect } from "react"
 import { type EditorContent, useAppEditor } from "../../hooks/use-app-editor"
 import { fullPreset } from "../../preset/full"
 import { minimalPreset } from "../../preset/minimal"
-import { BubbleMenuBar } from "../molecules/bubble-menu-bar"
 import { EditorProvider } from "./editor-global"
-import { Toolbar } from "./tool-bar"
 
 
 const presets = { full: fullPreset, minimal: minimalPreset }
@@ -17,7 +15,7 @@ interface EditorRootProps {
   editable?: boolean
   placeholder?: string
   debounceMs?: number
-  extraExtensions?: any[]
+  extraExtensions?: Extensions
   autoFocus?: boolean
   onEditorReady?: (editor: Editor | null) => void
   className?: string
@@ -48,13 +46,11 @@ export function EditorRoot({
 
   useEffect(() => {
     onEditorReady?.(editor)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only notify parent when the editor instance itself changes
   }, [editor])
 
   return (
     <EditorProvider editor={editor} className={className}>
-      {variant === 'full' && <Toolbar />}
-      <BubbleMenuBar />
+      {variant === 'full'}
     </EditorProvider>
   )
 }

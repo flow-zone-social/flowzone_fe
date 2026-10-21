@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/utils"
 import { PostResponse } from "@/shared/types/post"
 import { timeAgo } from "@/shared/utils/convert-date-time"
 import { Ellipsis, MessageSquareWarning, Pen } from "lucide-react"
-import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Dispatch, SetStateAction } from "react"
 import { PostCardPost, PostCardStore, usePostCardActions } from "../../hooks/use-post-card-actions"
 
@@ -27,20 +27,32 @@ export const PostCardHeader = ({ post, setPost, store, showMore = true }: PostCa
     handlePopupDelete,
   } = usePostCardActions({ post, setPost, store });
 
+  const isOwner = post.userId === user?.id;
+
+  const route = useRouter();
+
+  const handleRedirectProfile = () => {
+    if (isOwner) {
+      route.push(`profile?id=${post.userId}`);
+    } else {
+      route.push(`profile/user?id=${post.userId}`);
+    }
+  };
+
   return (
     <div className={cn("flex items-center justify-between px-4 pt-4 pb-1")}>
       <div className="flex space-x-2">
-        <Link href={`/profile?id=${post.userId}`}>
+        <span className="cursor-pointer" onClick={handleRedirectProfile}>
           <UserAvatar
             src={post.avatar}
             displayName={post.displayName}
             className={cn("size-9")}
           />
-        </Link>
+        </span>
         <div className="flex flex-col justify-center">
-          <Link href={`/profile?id=${post.userId}`} className="font-semibold">
+          <span className="cursor-pointer font-semibold" onClick={handleRedirectProfile}>
             {post.displayName ?? ""}
-          </Link>
+          </span>
           <span className="text-gray fs-xs">{timeAgo(post.createDatetime)}</span>
         </div>
       </div>

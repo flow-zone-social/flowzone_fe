@@ -1,0 +1,243 @@
+@baseUrl = http://localhost:8080/api/v1
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMWEwMTYwYS1jNzFkLTdhZTAtODkzZC01ZjI1OTU4MGU1OTgiLCJleHAiOjE3OTE1ODE3MDUsImlhdCI6MTc5MTU4MTUyNSwic2NvcGUiOiJVU0VSIn0.URVBPqNv5d6k-DR8g5Ng5asJzczFfFbbg-mzvvtdALQ
+@userId = 01a0160a-c71d-7ae0-893d-5f259580e598
+
+### [Du lịch / phong cảnh] Tổng hợp 5 khoảnh khắc đẹp nhất trong chuyến đi ... - Post travel-05
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Tổng hợp 5 khoảnh khắc đẹp nhất trong chuyến đi dài ngày vừa rồi.
+
+Từ núi đến biển, từ phố cổ đến cánh đồng, mỗi nơi đều để lại một phần ký ức.
+
+Cảm ơn chuyến đi đã cho mình thêm một lý do để yêu cuộc sống này hơn #dulich #traveling
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Tổng hợp 5 khoảnh khắc đẹp nhất trong chuyến đi dài ngày vừa rồi.</p><p>Từ núi đến biển, từ phố cổ đến cánh đồng, mỗi nơi đều để lại một phần ký ức.</p><p>Cảm ơn chuyến đi đã cho mình thêm một lý do để yêu cuộc sống này hơn #dulich #traveling</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-05-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-05-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-05-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-05-2.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-05-3.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-05-3.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-05-4.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-05-4.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="travel-05-5.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/travel-05-5.jpg
+--WebAppBoundary--
+
+### [Biển] Album nhỏ cho chuyến đi biển cuối tuần vừa rồi. - Post beach-05
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Album nhỏ cho chuyến đi biển cuối tuần vừa rồi.
+
+Từ lúc mặt trời còn cao đến khi tắt nắng, biển lúc nào cũng có một vẻ đẹp riêng.
+
+Hẹn biển một ngày không xa #bienxanh #summer
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Album nhỏ cho chuyến đi biển cuối tuần vừa rồi.</p><p>Từ lúc mặt trời còn cao đến khi tắt nắng, biển lúc nào cũng có một vẻ đẹp riêng.</p><p>Hẹn biển một ngày không xa #bienxanh #summer</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-05-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-05-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-05-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-05-2.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-05-3.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-05-3.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-05-4.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-05-4.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="beach-05-5.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/beach-05-5.jpg
+--WebAppBoundary--
+
+### [Núi / trekking] 5 khoảnh khắc đáng nhớ nhất của chuyến trekking ... - Post mountain-05
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+5 khoảnh khắc đáng nhớ nhất của chuyến trekking 2 ngày 1 đêm.
+
+Từ lúc xuất phát trong sương mù đến khi đứng trên đỉnh lúc nắng lên, mỗi chặng đều là một trải nghiệm riêng.
+
+Hẹn gặp lại, những ngọn núi #leonui #hiking
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>5 khoảnh khắc đáng nhớ nhất của chuyến trekking 2 ngày 1 đêm.</p><p>Từ lúc xuất phát trong sương mù đến khi đứng trên đỉnh lúc nắng lên, mỗi chặng đều là một trải nghiệm riêng.</p><p>Hẹn gặp lại, những ngọn núi #leonui #hiking</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-05-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-05-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-05-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-05-2.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-05-3.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-05-3.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-05-4.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-05-4.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="mountain-05-5.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/mountain-05-5.jpg
+--WebAppBoundary--
+
+### [Ẩm thực] Tổng hợp mâm cơm nhà hôm nay, nhìn lại vẫn thấy ... - Post food-05
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Tổng hợp mâm cơm nhà hôm nay, nhìn lại vẫn thấy no bụng.
+
+Mỗi món một vị nhưng món nào cũng được dọn sạch trước khi kịp chụp hình đẹp hơn.
+
+Ăn uống đơn giản mà vui là được #comnha #foodphotography
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Tổng hợp mâm cơm nhà hôm nay, nhìn lại vẫn thấy no bụng.</p><p>Mỗi món một vị nhưng món nào cũng được dọn sạch trước khi kịp chụp hình đẹp hơn.</p><p>Ăn uống đơn giản mà vui là được #comnha #foodphotography</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-05-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-05-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-05-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-05-2.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-05-3.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-05-3.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-05-4.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-05-4.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="food-05-5.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/food-05-5.jpg
+--WebAppBoundary--
+
+### [Sự kiện / sinh nhật] Album đầy đủ của buổi tiệc mừng tân gia cuối tuầ... - Post event-05
+POST {{baseUrl}}/actions
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="userId"
+
+{{userId}}
+--WebAppBoundary
+Content-Disposition: form-data; name="text"
+
+Album đầy đủ của buổi tiệc mừng tân gia cuối tuần.
+
+Từ lúc chuẩn bị bàn tiệc đến khi mọi người quây quần, lúc nào cũng rộn ràng.
+
+Cảm ơn tất cả đã ghé qua chung vui #tanhgia #celebration
+--WebAppBoundary
+Content-Disposition: form-data; name="html"
+
+<p>Album đầy đủ của buổi tiệc mừng tân gia cuối tuần.</p><p>Từ lúc chuẩn bị bàn tiệc đến khi mọi người quây quần, lúc nào cũng rộn ràng.</p><p>Cảm ơn tất cả đã ghé qua chung vui #tanhgia #celebration</p>
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-05-1.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-05-1.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-05-2.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-05-2.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-05-3.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-05-3.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-05-4.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-05-4.jpg
+--WebAppBoundary
+Content-Disposition: form-data; name="media"; filename="event-05-5.jpg"
+Content-Type: image/jpeg
+
+< ../images/post/event-05-5.jpg
+--WebAppBoundary--

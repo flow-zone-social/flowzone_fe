@@ -1,9 +1,8 @@
-'use client'
-import Placeholder from '@tiptap/extension-placeholder'
-import { useEditor } from '@tiptap/react';
+import Placeholder from '@tiptap/extension-placeholder';
+import { type Extensions, useEditor } from '@tiptap/react';
 import { useCallback, useRef } from 'react';
 
-type Preset = { extensions: any[]; editorProps?: Record<string, unknown>; placeholder?: string }
+export type Preset = { extensions: Extensions; editorProps?: Record<string, unknown>; placeholder?: string }
 
 export interface EditorContent {
   json: object
@@ -18,7 +17,7 @@ interface UseAppEditorOptions {
   editable?: boolean
   debounceMs?: number
   placeholder?: string
-  extraExtensions?: any[]
+  extraExtensions?: Extensions
   autoFocus?: boolean
 }
 
@@ -44,7 +43,7 @@ export function useAppEditor({
   )
 
   const resolvedPlaceholder = placeholder ?? preset.placeholder
-  const extensions = [
+  const extensions: Extensions = [
     ...preset.extensions,
     ...(resolvedPlaceholder ? [Placeholder.configure({ placeholder: resolvedPlaceholder })] : []),
     ...(extraExtensions ?? []),
