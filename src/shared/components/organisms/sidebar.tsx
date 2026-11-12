@@ -17,7 +17,7 @@ import { cn } from "@/shared/lib/utils";
 import { ownerAccountStore } from "@/shared/stores/owner-account-store";
 import { popupNotificationtStore, usePopupStore } from "@/shared/stores/popup-store";
 import { selectTotalUnread, useConversationStore } from "@/shared/stores/use-conversation-store";
-import { Map, SearchIcon, WalletIcon } from "lucide-react";
+import { Map, SearchIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -177,23 +177,6 @@ export function Sidebar() {
             <span className={LABEL}>Khám phá</span>
           </Button>
 
-          {/* Finance */}
-          <Button
-            variant="ghost"
-            className={cn(ITEM, pathname.startsWith(ROUTES.FINANCE) && "bg-accent")}
-            onClick={() => handleNavigate(ROUTES.FINANCE)}
-          >
-            <IconSlot>
-              <WalletIcon
-                className="size-6.5"
-                strokeWidth={pathname.startsWith(ROUTES.FINANCE) ? 2.2 : 1.6}
-              />
-            </IconSlot>
-            <span className={cn(LABEL, pathname.startsWith(ROUTES.FINANCE) && "font-semibold")}>
-              Tài chính
-            </span>
-          </Button>
-
           {/* Create post */}
           <Button variant="ghost" className={ITEM} onClick={handleOpenCreatePost}>
             <IconSlot>
@@ -278,15 +261,6 @@ export function Sidebar() {
                   <span className="absolute top-0 right-0 size-2.5 rounded-full bg-linear-to-br from-pink-500 to-orange-400" />
                 )}
               </span>
-            ),
-          },
-          {
-            href: ROUTES.FINANCE,
-            icon: (
-              <WalletIcon
-                className="size-6.5"
-                strokeWidth={pathname.startsWith(ROUTES.FINANCE) ? 2.2 : 1.6}
-              />
             ),
           },
         ].map(({ href, icon }) => (

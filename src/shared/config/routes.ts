@@ -14,7 +14,6 @@ export const ROUTES = {
   FOLLOW: "/follow",
   SEARCH: "/search",
   EXPLORE: "/explore",
-  FINANCE: "/finance",
   OAUTH2_CALLBACK: "/oauth2/callback",
   GOOGLE_OAUTH_AUTHORIZE: "/oauth2/authorization/google",
   SETTING: {
@@ -43,7 +42,6 @@ export const USER_PATHS = [
   ROUTES.FOLLOW,
   ROUTES.SEARCH,
   ROUTES.EXPLORE,
-  ROUTES.FINANCE,
   ROUTES.MESSAGE,
   ROUTES.PROFILE_BASE,
   ROUTES.POST_BASE,
