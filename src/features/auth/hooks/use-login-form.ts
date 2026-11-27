@@ -13,18 +13,13 @@ import { setToken } from "./set-token";
 export function useLoginForm() {
   const router = useRouter();
   const form = useForm<LoginFormData>({ mode: "all", resolver: zodResolver(loginSchema) });
-  const {
-    formState: { isValid },
-    trigger,
-    getValues,
-    setError,
-  } = form;
+  const { trigger, getValues, setError } = form;
 
   const [isShowPassword, setIsShowPassword] = useState(false);
   const { mutateAsync: login, isPending: submitClicked } = useLoginMutation();
 
   const handleSubmitLogin = useCallback(async () => {
-    await trigger();
+    const isValid = await trigger();
     if (!isValid) return;
     const data = getValues();
     const result = await login({
@@ -47,7 +42,7 @@ export function useLoginForm() {
       setToken(tokens.accessToken, tokens.refreshToken);
       router.push(ROUTES.HOME);
     }
-  }, [getValues, isValid, login, router, trigger]);
+  }, [getValues, login, router, setError, trigger]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

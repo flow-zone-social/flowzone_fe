@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -43,13 +44,9 @@
 
   /* Custom brand color utilities */
   --color-brand: var(--primary-clr);
-  --color-primary-hover: var(--primary-hover-clr);
-  --color-primary-active: var(--primary-active-clr);
   --color-primary-ghost: var(--primary-ghost-clr);
-  --color-primary-ghost-hover: var(--primary-ghost-hover-clr);
   --color-primary-text: var(--text-primary-clr);
   --color-txtWhite: var(--text-white);
-  --color-txt-white: var(--text-white);
   --color-logo: var(--logo-clr);
   --color-gray: var(--gray-clr);
   --color-gray-light: var(--gray-light-clr);
@@ -73,14 +70,6 @@
 
   /* Animations */
   --animate-caret-blink: caret-blink 1.25s ease-out infinite;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
 }
 
 /* ====================================================================
@@ -269,43 +258,6 @@
     display: none;
   }
 
-  /* Custom checkbox */
-  input[type="checkbox"] {
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--gray-light-clr);
-    cursor: pointer;
-    border-radius: 4px;
-    background: transparent;
-    position: relative;
-  }
-  input[type="checkbox"]:checked {
-    border-color: var(--primary-clr);
-    background-color: var(--primary-clr);
-  }
-  input[type="checkbox"]:checked::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 2px;
-    width: 6px;
-    height: 10px;
-    border: 2px solid white;
-    border-top: none;
-    border-left: none;
-    transform: rotate(45deg);
-  }
-  input::placeholder {
-    color: var(--gray-light-clr);
-  }
-  input[type="radio"] {
-    accent-color: var(--primary-clr);
-  }
-  img {
-    -webkit-user-drag: none;
-  }
-
   /* Tiptap placeholder — extension chỉ set data attribute, cần CSS để hiện text */
   .tiptap p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
@@ -313,17 +265,6 @@
     height: 0;
     pointer-events: none;
     color: var(--gray-light-clr);
-  }
-
-  /* Tiptap link — extension chỉ render <a>, không tự có màu */
-  .tiptap a {
-    color: var(--info-clr);
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .tiptap a:hover {
-    background: var(--color-secondary);
   }
 
   @keyframes caret-blink {
@@ -365,231 +306,18 @@
 }
 
 /* ====================================================================
-   CUSTOM COMPONENT CLASSES
-   ==================================================================== */
-
-@layer components {
-  .btn-primary {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    border-radius: 0.25rem;
-    outline: none;
-    background-image: var(--primary-gradient-clr);
-    color: var(--text-white);
-    background-size: 100% 100%;
-    transition: all 0.2s;
-    cursor: pointer;
-  }
-  .btn-primary:hover {
-    opacity: 0.92;
-  }
-  .btn-primary:active {
-    filter: brightness(0.9);
-  }
-
-  .btn-secondary {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    border-radius: 0.25rem;
-    outline: none;
-    background-color: var(--secondary-clr);
-    color: var(--text-primary-clr);
-    transition: all 0.15s;
-    cursor: pointer;
-  }
-  .btn-secondary:hover {
-    background-color: var(--secondary-hover-clr);
-  }
-  .btn-secondary:active {
-    background-color: var(--secondary-active-clr);
-  }
-
-  .btn-transparent {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    border-radius: 0.25rem;
-    outline: none;
-    color: var(--text-primary-clr);
-    background-color: transparent;
-    transition: all 0.15s;
-    cursor: pointer;
-  }
-  .btn-transparent:hover {
-    background-color: var(--gray-3light-clr);
-  }
-  .btn-transparent:active {
-    background-color: var(--gray-2light-clr);
-  }
-
-  .btn-outline {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    border-radius: 0.25rem;
-    border: 1px solid var(--border-outline);
-    outline: none;
-    color: var(--text-primary-clr);
-    background-color: transparent;
-    transition: all 0.15s;
-    cursor: pointer;
-  }
-  .btn-outline:hover {
-    background-color: var(--gray-3light-clr);
-  }
-  .btn-outline:active {
-    background-color: var(--gray-2light-clr);
-  }
-
-  .btn-ghost {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    border-radius: 0.25rem;
-    background-color: var(--primary-ghost-clr);
-    color: var(--primary-clr);
-    transition: all 0.15s;
-    cursor: pointer;
-  }
-  .btn-ghost:hover {
-    background-image: var(--primary-gradient-clr);
-    color: var(--text-white);
-  }
-
-  .disable-btn {
-    pointer-events: none;
-    opacity: 0.8;
-  }
-
-  .text-primary-gradient {
-    color: transparent;
-    background-image: var(--primary-gradient-clr);
-    background-clip: text;
-    -webkit-background-clip: text;
-  }
-
-  .custom-input {
-    padding: 0.875rem 2.5rem 0.875rem 0.875rem;
-    width: 100%;
-    background-color: transparent;
-    border: 1px solid var(--border-field);
-    outline: none;
-    border-radius: 0.25rem;
-    transition: border-color 0.1s;
-  }
-  @media (min-width: 768px) {
-    .custom-input {
-      padding: 0.75rem 2.5rem 0.75rem 0.75rem;
-    }
-  }
-  .custom-input:hover,
-  .custom-input:focus {
-    border-color: var(--border-hover-clr);
-  }
-  .custom-input.custom-input-error {
-    border-color: #ef4444;
-    animation: shake 0.2s linear;
-  }
-  .custom-input.custom-input-error:hover,
-  .custom-input.custom-input-error:focus {
-    border-color: #ef4444;
-  }
-
-  .border-bottom-faded {
-    position: relative;
-  }
-  .border-bottom-faded::before {
-    transition: all 0.2s;
-    content: "";
-    position: absolute;
-    bottom: -5px;
-    width: 100%;
-    border-bottom: 3px solid transparent;
-    border-image-slice: 1;
-    border-image-source: linear-gradient(
-      to right,
-      transparent 10%,
-      var(--primary-gradient-start),
-      var(--primary-gradient-end),
-      transparent 90%
-    );
-  }
-
-  .fs-xs {
-    font-size: clamp(0.65rem, 1.5vw, 0.75rem);
-  }
-  .fs-sm {
-    font-size: clamp(0.75rem, 1.8vw, 0.875rem);
-  }
-}
-
-/* ====================================================================
-   SVG COLOR UTILITIES — Explicit declarations for Icon.tsx SVG classes
+   CUSTOM UTILITIES — chỉ những class @theme không tự sinh được.
+   fill/stroke-background dùng --background-clr (khác --background của shadcn ở dark mode).
    ==================================================================== */
 @layer utilities {
-  .fill-logo {
-    fill: var(--logo-clr);
-  }
-  .fill-primary-text {
-    fill: var(--text-primary-clr);
-  }
   .fill-background {
     fill: var(--background-clr);
   }
   .fill-secondary-text {
     fill: var(--text-secondary-clr);
   }
-  .fill-txtWhite {
-    fill: var(--text-white);
-  }
-  .fill-gray {
-    fill: var(--gray-clr);
-  }
-
-  .stroke-primary-text {
-    stroke: var(--text-primary-clr);
-  }
   .stroke-background {
     stroke: var(--background-clr);
-  }
-  .stroke-txtWhite {
-    stroke: var(--text-white);
-  }
-  .stroke-gray {
-    stroke: var(--gray-clr);
-  }
-
-  .bg-primary-text {
-    background-color: var(--text-primary-clr);
-  }
-  .text-primary-text {
-    color: var(--text-primary-clr);
-  }
-  .text-txtWhite {
-    color: var(--text-white);
-  }
-  .text-gray {
-    color: var(--gray-clr);
-  }
-  .text-gray-light {
-    color: var(--gray-light-clr);
-  }
-
-  .border-field {
-    border-color: var(--border-field);
-  }
-  .hover\:border-hover:hover {
-    border-color: var(--border-hover-clr);
-  }
-  .focus\:border-hover:focus {
-    border-color: var(--border-hover-clr);
   }
 
   .shadow-y {
@@ -600,29 +328,4 @@
   .shadow-b {
     box-shadow: 0 1px 2px var(--shadow-clr);
   }
-  .shadow-r {
-    box-shadow: 1px 0 2px var(--shadow-clr);
-  }
-}
-
-:root {
-  --sidebar: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(240 5.9% 10%);
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-  --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-}
-
-.dark {
-  --sidebar: hsl(240 5.9% 10%);
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 3.7% 15.9%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
 }

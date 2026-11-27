@@ -68,7 +68,7 @@ export default function LoginForm() {
             </Link>
           </div>
 
-          <div className="mb-4">
+          <div className="mb-4 cursor-pointer ">
             <Button
               type="button"
               className="btn-primary py-5 text-lg w-full"

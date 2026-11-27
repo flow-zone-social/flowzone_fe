@@ -49,4 +49,3 @@ export const HashtagMention = Mention.extend({
     render: createSuggestionRender(HashtagList)
   },
 })
-

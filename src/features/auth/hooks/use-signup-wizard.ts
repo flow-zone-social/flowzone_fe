@@ -28,11 +28,7 @@ export function useSignupWizard() {
     mode: "all",
     resolver: zodResolver(signupStep1Schema),
   });
-  const {
-    trigger: triggerValidStep1,
-    formState: { isValid: isValidStep1 },
-    getValues: getValuesStep1,
-  } = step1Form;
+  const { trigger: triggerValidStep1, getValues: getValuesStep1 } = step1Form;
 
   const step2Form = useForm<SignupStep2FormData>({
     mode: "all",
@@ -40,7 +36,6 @@ export function useSignupWizard() {
   });
   const {
     trigger: triggerValidateStep2,
-    formState: { isValid: isValidStep2 },
     setError: setErrorStep2,
     setValue: setValueStep2,
     getValues: getValuesStep2,
@@ -59,7 +54,7 @@ export function useSignupWizard() {
   const validOTPClicked = validOTPClickedRaw || createAccountClicked;
 
   const handleStep1 = async () => {
-    await triggerValidStep1();
+    const isValidStep1 = await triggerValidStep1();
     if (!isValidStep1) return;
 
     const data = getValuesStep1();
@@ -76,7 +71,7 @@ export function useSignupWizard() {
 
   const handleStep2 = async () => {
     setStep2Err("");
-    await triggerValidateStep2();
+    const isValidStep2 = await triggerValidateStep2();
     if (!isValidStep2) return;
 
     const data = getValuesStep2();
