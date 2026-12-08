@@ -1,7 +1,7 @@
 import { apiGet, apiPost } from "@/services/core/api-service";
 import type { ApiResponse } from "@/shared/types/api-response";
 
-export type FinTransactionType = "INCOME" | "EXPENSE";
+export type FinTransactionType = "INCOME" | "EXPENSE" | "DEBT";
 
 export interface FinCategoryResponse {
   id: string;
