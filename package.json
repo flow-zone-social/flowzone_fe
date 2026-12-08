@@ -12,7 +12,7 @@
     "format": "prettier --write ./src",
     "check": "prettier --write ./src && eslint ./src --fix",
     "typecheck": "tsc --noEmit",
-    "analyze": "ANALYZE=true next build"
+    "analyze": "next experimental-analyze"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
