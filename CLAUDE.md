@@ -2,96 +2,328 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Overview
+## Project
 
-Next.js 16 (App Router, Turbopack) social-network web client, organized as feature modules. TypeScript strict mode throughout.
+Flowzone — web client for a social network with a personal-finance module. Talks to a separate Spring Boot backend over REST (axios) and STOMP WebSocket. All user-facing text is Vietnamese.
 
-> **Next.js 16 breaking changes:** this repo uses `src/proxy.ts` — Next 16 renamed Middleware to Proxy, and the API differs from what you may know as `middleware.ts`. Do NOT create or edit a `middleware.ts` file. If unsure about any Next.js 16 API, check `node_modules/next/dist/docs/` rather than relying on training-data knowledge — this version has breaking changes.
+> **Next.js 16 is not the Next.js in your training data.** Before writing Next-specific code, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices. Middleware is now **Proxy** (`src/proxy.ts`) — never create `middleware.ts`.
+
+## Tech stack
+
+Versions are the ones resolved in `yarn.lock`. Runtime: Node 24 (CI), yarn 1.22.22.
+
+| Area               | Packages                                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework          | `next` 16.2.6 (App Router, Turbopack) · `react` / `react-dom` 19.2.4 · `typescript` 5.9.3 (strict)                                                                                                                                                |
+| Server state & API | `@tanstack/react-query` 5.101.0 (+ devtools) · `axios` 1.18.1 · `jwt-decode` 4.0.0                                                                                                                                                                |
+| Client state       | `zustand` 5.0.14                                                                                                                                                                                                                                  |
+| Realtime           | `@stomp/stompjs` 7.3.0                                                                                                                                                                                                                            |
+| Forms              | `react-hook-form` 7.80.0 · `zod` 4.4.3 · `@hookform/resolvers` 5.4.0                                                                                                                                                                              |
+| Styling            | `tailwindcss` 4.3.1 (`@tailwindcss/postcss`, `tw-animate-css` 1.4.0) · `class-variance-authority` 0.7.1 · `clsx` 2.1.1 · `tailwind-merge` 3.6.0 · `next-themes` 0.4.6 · `sass` 1.101.0                                                            |
+| UI kit             | shadcn/ui (style `new-york`, base `zinc`) on `radix-ui` 1.6.0 and `@base-ui/react` 1.6.0 · `lucide-react` 1.21.0 · `sonner` 2.0.7 · `cmdk` 1.1.1 · `vaul` 1.1.2 · `input-otp` 1.4.2 · `react-day-picker` 10.0.1 · `react-resizable-panels` 4.11.2 |
+| Rich text          | `@tiptap/*` 3.28.0 (`extension-mention` 3.31.3) · `dompurify` 3.4.11                                                                                                                                                                              |
+| Lists & media      | `react-virtuoso` 4.18.10 · `embla-carousel-react` 8.6.0 · `yet-another-react-lightbox` 3.32.0 · `react-easy-crop` 5.5.7 · `recharts` 3.8.1 (admin charts) · `date-fns` 4.4.0                                                                      |
+| Tooling            | `eslint` 9.39.4 + `eslint-config-next` 16.2.6 + `eslint-config-prettier` 10.1.8 · `prettier` 3.9.4 · `@commitlint/cli` 21.0.2 · `lint-staged` 17.0.8                                                                                              |
+
+Declared but not imported anywhere in `src/` yet: `maplibre-gl` 6.10.0, `react-map-gl` 8.1.3, `emoji-picker-react` 4.19.1, `@tippyjs/react` 4.2.6, `immer` 11.1.8, `tiptap-extension` 1.0.1-alpha.0. `@tanstack/eslint-plugin-query` is installed but not enabled in `eslint.config.mjs`.
 
 ## Commands
 
 ```bash
-yarn dev          # dev server with Turbopack
+yarn dev          # dev server (Turbopack), http://localhost:3000
 yarn build        # production build
-yarn start        # run production build
-yarn check        # prettier --write ./src && eslint ./src --fix (preferred over lint/format separately)
+yarn start        # serve the production build
+yarn check        # prettier --write + eslint --fix on ./src
 yarn lint         # eslint ./src
-yarn lint:fix     # eslint ./src --fix
-yarn format       # prettier --write ./src
 yarn typecheck    # tsc --noEmit
-yarn analyze      # ANALYZE=true next build (bundle analysis)
-pnpm dlx shadcn@latest add <name>   # add a shadcn primitive into src/shared/components/ui
+yarn analyze      # bundle analysis build
 ```
 
-- Package manager is `yarn` (`packageManager: yarn@1.22.22` in `package.json`), despite a stray `pnpm-workspace.yaml`.
-- There is no test runner configured in this repo.
-- Prettier (`.prettierrc.json`) formats; ESLint (`eslint.config.mjs`, based on `eslint-config-next`) lints — this replaced Biome, which was removed. `eslint-config-prettier` disables ESLint formatting rules so the two tools never fight over the same line.
-- `lint-staged` config exists in `package.json` (`*.{ts,tsx}` → `prettier --write` then `eslint --fix`, `*.{json,css,md}` → `prettier --write`) and `commitlint.config.js` defines Conventional Commits rules, but there is no `.husky/` directory or git hook wiring them up right now — don't assume commits are auto-linted or auto-formatted; run `yarn check` yourself before committing.
+- Package manager is **yarn 1** only; ignore the stray `pnpm-workspace.yaml`.
+- No test runner is configured. Verify with `yarn typecheck` and `yarn lint`, plus `yarn build` when touching routing, config or dependencies.
+- Environment variables are `NEXT_PUBLIC_*` in `.env` (API domain/version, WebSocket host/protocol, app URL/name, Google client ID).
 
-## Architecture
-
-### Dependency direction (one-way, enforced)
+## Structure
 
 ```
-app/  →  features/<x>/  →  services/<domain>/
-              ↓                    ↓
-            shared/  ←─────────────┘
+src/
+├── proxy.ts                 Route gate (Next 16 Proxy): reads auth cookies + JWT role, redirects by access lists
+├── app/                     Routing only — page/layout shells, no business logic
+│   ├── layout.tsx           Root layout: font, metadata, <Providers> (QueryClient, theme, toaster)
+│   ├── (auth)/              Guest-only pages (logged-in users are redirected away)
+│   ├── (user)/              Signed-in user pages; layout renders Sidebar/Header, loads the owner profile,
+│   │                        opens the WebSocket, shows the session-expired dialog
+│   └── (admin)/admin/       Admin-only pages; layout renders AdminSidebar
+├── features/<name>/         One self-contained domain module per product feature
+│   ├── components/
+│   │   ├── atoms/           Smallest presentational pieces — no data access
+│   │   ├── molecules/       Compose atoms; local UI state only
+│   │   ├── organisms/       Page sections; may call hooks
+│   │   └── pages/           Feature entry component rendered by the route shell
+│   ├── hooks/               TanStack Query query/mutation hooks, form hooks, feature logic
+│   │                        (may split into queries/ and mutations/)
+│   ├── stores/              Zustand stores for this feature's UI state
+│   ├── schemas/             Zod schemas + inferred form types
+│   ├── types/               Feature types (often re-exported from the service)
+│   ├── config/              Constants, options, nav definitions
+│   ├── utils/               Pure helper functions
+│   └── index.ts             Barrel — exports only components other layers render
+├── services/
+│   ├── core/                axios instance (base URL, bearer token, refresh, auth:expired event),
+│   │                        api-service (non-throwing apiGet/apiPost/…), token-manager
+│   └── <domain>/            One folder per backend domain: <domain>-api.ts (HTTP calls)
+│                            + <name>.key.ts (TanStack Query key factory)
+├── shared/                  Code used by 2+ features
+│   ├── components/
+│   │   ├── ui/              shadcn primitives (generated — wrap, don't edit per feature)
+│   │   ├── atoms/ molecules/ organisms/   Shared building blocks and app chrome (sidebar, header, dialogs…)
+│   │   ├── skeletons/       Shared loading placeholders
+│   │   └── providers.tsx    Client providers mounted by the root layout
+│   ├── config/              routes.ts (ROUTES + GUEST_ONLY_PATHS / USER_PATHS), nav routes, global constants
+│   ├── hooks/               Cross-feature hooks
+│   ├── lib/                 query-client factory, cn()
+│   ├── stores/              Global Zustand stores (current user, WebSocket client, chat, theme, popups…)
+│   ├── types/               Shared types, incl. ApiResponse<T> / InfinityResponse<T>
+│   └── schema/ utils/       Shared Zod schemas and helpers
+└── styles/                  globals.css — Tailwind v4 setup and theme tokens (light/dark)
 ```
 
-- `shared/` must never import from `features/` or `services/`.
-- Features must not import another feature's internals — anything needed by 2+ features belongs in `shared/` (state/UI) or `services/` (API calls). The one deliberate exception is `features/editor` — see below.
-- Cross-layer imports always use the `@/` alias; avoid deep relative imports (`../../../`).
+## Common patterns
 
-| Layer                  | Responsibility                                                                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`             | Routing only — thin pages/layouts that compose a feature's top-level component. Route groups `(auth)`, `(user)`, `(admin)` express access boundaries, not feature ownership; access is enforced in `src/proxy.ts`, not duplicated per-page. |
-| `src/features/<name>/` | Self-contained domain module: `components/{atoms,molecules,organisms,pages}/`, `hooks/`, `stores/`, `types/`, `utils/`, plus `schemas/`/`config/` where relevant. Public surface is usually exported through `index.ts` (not consistently done — see `editor` below). |
-| `src/services/<domain>/` | All HTTP calls plus their TanStack Query key factories, one directory per **backend domain** (not per frontend feature) — e.g. `admin`, `auth`, `message`, `notifications`, `online`, `posts`, `profile`, `search`. Shared across any feature that needs that domain's data. |
-| `src/shared/`          | Infrastructure and code reused by 2+ features (Zustand stores, query client, shadcn UI primitives, route config) — everything except HTTP calls, which live in `services/`.                                                                |
+Real code from the repo, trimmed. Follow these shapes for new work.
 
-Current feature modules: `admin, auth, chatbox, editor, follow, home, message, notifications, post, profile, search, setting`.
+### 1. Route shell + feature barrel
 
-Two modules don't fit the "isolated domain" pattern — know these before assuming a feature only affects itself:
+```tsx
+// src/app/(user)/finance/page.tsx
+"use client";
+import dynamic from "next/dynamic";
 
-- **`features/editor`** is a shared Tiptap rich-text editor with no `index.ts` barrel; it's imported via deep paths (`@/features/editor/components/organisms/editor-root`, `@/features/editor/preset/post-editor`, `@/features/editor/hooks/use-app-editor`) directly by `admin` (FAQ form), `message` (composer), and `post` (edit-post modal). Treat it as a cross-feature dependency, not admin- or post-owned.
-- **`notifications`** the name is shared by three unrelated things: `features/notifications/` (bell UI), `shared/stores/notification-store.ts` (client-side notification state), and `services/notifications/` (API + query keys). Don't assume one implies the others.
+const FinanceFeature = dynamic(
+  () => import("@/features/finance/components/pages/finance-feature"),
+  {
+    ssr: false,
+  },
+);
 
-### Auth/role gate (`src/proxy.ts`)
+export default function FinancePage() {
+  return <FinanceFeature />;
+}
 
-Reads `access-token`/`refresh-token` cookies, decodes the JWT with `jwt-decode` to get `scope` (role) and expiry, then redirects based on `GUEST_ONLY_PATHS`, `USER_PATHS`, and `ROUTES.ADMIN.PREFIX` (all defined in `src/shared/config/routes.ts`). Do not duplicate this redirect logic elsewhere unless there's a real need.
+// src/features/finance/index.ts — export components only
+export { default as FinanceFeature } from "./components/pages/finance-feature";
+```
 
-### API layer — everything lives in `src/services/`
+Then register the path in `ROUTES` and the right access list (`USER_PATHS` here) in `src/shared/config/routes.ts`.
 
-All HTTP calls go through the non-throw wrappers in `src/services/core/api-service.ts` (`apiGet/apiPost/apiPut/apiPatch/apiDelete`). Never import `axios` or the axios instance directly outside `src/services/core/`.
+### 2. Service: API functions + query-key factory
 
-- `src/services/core/axios-instance.ts` — the single axios instance (`baseURL` from `NEXT_PUBLIC_API_DOMAIN`/`NEXT_PUBLIC_API_VERSION`, `withCredentials: true`). Request interceptor attaches `Authorization: Bearer <token>` from the `access-token` cookie except for `PUBLIC_ENDPOINTS` (login/register/send-otp/valid-otp). Response interceptor handles 401 by refreshing via `token-manager.ts` (`POST /auth/refresh-token`), queuing concurrent requests while a refresh is in flight, and dispatching a `window` event `auth:expired` if the refresh itself fails.
-- `src/services/core/api-service.ts` — **non-throw** contract: on failure, returns `error.response.data` or a caller-supplied `fallback` (a value or a `() => value` thunk), defaulting to `null`; it never throws. `apiGet` additionally swallows a canceled request (`CanceledError`) by returning `null`. Callers must treat a falsy/`null` return as the failure case instead of wrapping calls in `try/catch`.
-- `src/services/<domain>/` — one folder per backend domain, each holding its `*-api.ts` call functions and a colocated `<domain>.key.ts` TanStack Query key factory (e.g. `services/posts/posts-api.ts` + `services/posts/post.key.ts`, used by `home`, `follow`, `post`, and `profile`). There is no more per-feature `features/<x>/api/` directory — everything HTTP-related is consolidated here, organized by what the backend exposes rather than which frontend feature happens to call it.
+```ts
+// src/services/finance/finance-api.ts
+import { apiGet, apiPost } from "@/services/core/api-service";
+import type { ApiResponse } from "@/shared/types/api-response";
 
-When adding a new API call, check whether a matching domain folder already exists under `src/services/` before creating a new one.
+export const getFinTransactions = async (
+  params: FinTransactionListParams,
+): Promise<ApiResponse<FinPageResponse<FinTransactionResponse>> | null> =>
+  apiGet<FinPageResponse<FinTransactionResponse>>("/fin/transactions", { params });
 
-### State management
+export const createFinTransaction = async (
+  data: FinTransactionRequest,
+): Promise<ApiResponse<FinTransactionResponse> | null> =>
+  apiPost<FinTransactionResponse>("/fin/transactions", data);
 
-- **Server state → TanStack Query.** Query client factory: `src/shared/lib/query-client.ts` (`getQueryClient()` — new client per request on the server, singleton in the browser). Defaults: `staleTime: 5m`, `gcTime: 10m`, `retry: 2` (`0` for mutations), `refetchOnWindowFocus: false`. Query hooks live in `features/<x>/hooks/`; query keys colocate with their domain under `src/services/<domain>/<domain>.key.ts` (not in `shared/`).
-- **Client/global state → Zustand.** Cross-cutting stores live in `src/shared/stores/` (`admin-store`, `message-store`, `notification-store`, `owner-account-store`, `popup-store`, `theme-store`, `use-conversation-store`, `valid-refresh-token-store`, `websocket-store`) — they're in `shared` specifically because the axios interceptor and proxy-adjacent code depend on them, and `shared` can't import from `features`. Feature-local stores go in `features/<x>/stores/`; today only `home` has one (`features/home/stores/timeline-store.ts`) — every other feature has no `stores/` directory at all.
-- Never put server-fetched data into Zustand — that's TanStack Query's job.
+// src/services/finance/finance.key.ts
+export const financeKeys = {
+  all: ["finance"] as const,
+  transactions: () => ["finance", "transactions"] as const,
+  categories: () => ["finance", "categories"] as const,
+} as const;
+```
 
-### Providers
+`ApiResponse<T>` is `{ statusCode?, message?, data? }`. The wrappers never throw: errors resolve to the backend error body or `null`.
 
-`src/shared/components/providers.tsx` composes `QueryClientProvider → ThemeProvider → children`, plus a `sonner` `Toaster` and `ReactQueryDevtools` (dev only). Mounted once from the root `layout.tsx`.
+### 3. Query hook
 
-## Conventions
+```ts
+// src/features/finance/hooks/use-finance-catalog.ts
+"use client";
+export function useFinCategories() {
+  return useQuery({
+    queryKey: financeKeys.categories(),
+    queryFn: () => getFinCategories(),
+    select: (resp) => resp?.data ?? [],
+  });
+}
+```
 
-| Artifact                    | Convention             | Example             |
-| --------------------------- | ---------------------- | ------------------- |
-| Files                       | `kebab-case`           | `login-form.tsx`    |
-| Components                  | `PascalCase` export    | `LoginForm`         |
-| Hooks                       | `use-kebab-case.ts`    | `use-login-form.ts` |
-| API/store/schema/type files | `kebab-case.ts`        | `timeline-store.ts` |
-| Props interfaces            | `ComponentNameProps`   | `StoryItemProps`    |
-| Constants                   | `SCREAMING_SNAKE_CASE` | `MAX_RETRY_COUNT`   |
+### 4. Infinite list hook
 
-- No `any` — use `unknown`, generics, or type guards.
-- No hardcoded route strings — use `ROUTES` from `src/shared/config/routes.ts`.
-- Forms are schema-first: Zod schema + `zodResolver`, form values typed via `z.infer`.
-- Server Components by default; add `"use client"` only when state/effects/handlers/browser APIs are actually needed.
+```ts
+// src/features/finance/hooks/use-finance-transactions.ts
+export function useFinanceTransactions() {
+  const query = useInfiniteQuery({
+    queryKey: financeKeys.transactions(),
+    queryFn: ({ pageParam }) => getFinTransactions({ page: pageParam, size: FIN_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, _all, lastPageParam) =>
+      lastPage?.data?.hasMore ? lastPageParam + 1 : undefined,
+  });
+
+  const transactions = useMemo(
+    () => query.data?.pages.flatMap((page) => page?.data?.items ?? []) ?? [],
+    [query.data],
+  );
+  const firstPage = query.data?.pages[0];
+
+  return {
+    transactions,
+    isPending: query.isPending,
+    // API errors don't set isError — derive it from the response
+    isError: Boolean(firstPage === null || (firstPage && firstPage.statusCode !== 200)),
+    isFetchingMore: query.isFetchingNextPage,
+    fetchMore: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+    },
+  };
+}
+```
+
+Cursor-based endpoints return `InfinityResponse<T>` (`items`, `nextCursor`, `hasMore`) from `shared/types/api-response.ts` instead of page/size.
+
+### 5. Mutation hook
+
+```ts
+// src/features/finance/hooks/use-finance-mutations.ts
+export function useCreateFinTransaction() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createFinTransaction,
+    onSuccess: (resp) => {
+      // onSuccess also runs for failed requests — check the payload first
+      if (resp?.data) queryClient.invalidateQueries({ queryKey: financeKeys.transactions() });
+    },
+  });
+}
+```
+
+For instant UI, `setQueryData` on the list key first, then invalidate (see `prependToList` in the same file).
+
+### 6. Form: Zod schema + `use-<name>-form` hook
+
+```ts
+// src/features/finance/schemas/finance-schema.ts
+export const transactionSchema = z.object({
+  name: z.string().trim().min(1, "Vui lòng nhập tên giao dịch"),
+  amount: z
+    .string()
+    .min(1, "Vui lòng nhập số tiền")
+    .refine((value) => Number(value) > 0, "Số tiền phải lớn hơn 0"),
+  type: z.enum(["INCOME", "EXPENSE"]),
+});
+export type TransactionFormValues = z.infer<typeof transactionSchema>;
+
+// src/features/finance/hooks/use-transaction-form.ts
+export function useTransactionForm(onCreated: () => void) {
+  const form = useForm<TransactionFormValues>({
+    resolver: zodResolver(transactionSchema),
+    defaultValues: DEFAULT_VALUES,
+  });
+  const { mutateAsync } = useCreateFinTransaction();
+
+  const submit = form.handleSubmit(async (values) => {
+    const resp = await mutateAsync({ ...values, amount: Number(values.amount) });
+    if (!resp?.data) {
+      toast.error(getFinanceErrorMessage(resp, "Thêm giao dịch thất bại"));
+      return;
+    }
+    toast.success("Đã thêm giao dịch");
+    onCreated();
+  });
+
+  return { form, submit, isSubmitting: form.formState.isSubmitting };
+}
+```
+
+The form component only renders fields and calls `submit`; uploads go through `uploadFiles` (`services/media`) before the create call.
+
+### 7. Zustand store for UI state
+
+```ts
+// src/features/finance/stores/finance-store.ts
+export const useFinanceStore = create<FinanceStoreState>()((set) => ({
+  isCreateTransactionOpen: false,
+  setCreateTransactionOpen: (open) => set({ isCreateTransactionOpen: open }),
+}));
+
+// consumer — select single slices
+const isCreateOpen = useFinanceStore((state) => state.isCreateTransactionOpen);
+```
+
+### 8. List view: loading / error / empty / virtualized
+
+```tsx
+// src/features/finance/components/organisms/transaction-list.tsx
+if (isPending || !scrollParent) return <Skeletons />;
+if (isError)
+  return <p className="py-10 text-center text-sm text-muted-foreground">Không tải được…</p>;
+if (transactions.length === 0)
+  return (
+    <Empty>
+      …<EmptyTitle>Chưa có giao dịch nào</EmptyTitle>…
+    </Empty>
+  );
+
+return (
+  <Virtuoso
+    customScrollParent={scrollParent} // the (user) layout's <main id="main-scroll">
+    data={transactions}
+    computeItemKey={(_, t) => t.id}
+    itemContent={(_, t) => <TransactionItem transaction={t} />}
+    endReached={onEndReached}
+  />
+);
+```
+
+### 9. Realtime subscription (STOMP)
+
+```ts
+// src/features/chatbox/hooks/use-chat-bot.ts
+useEffect(() => {
+  const { connect, onConnect } = useWebSocketStore.getState();
+  const client = connect(); // shared singleton client
+  let subscription: StompSubscription | null = null;
+
+  const subscribe = () => {
+    subscription?.unsubscribe(); // reconnects re-run this — avoid duplicate subs
+    subscription = client.subscribe(AI_QUEUE, (frame) => handleReply(frame.body));
+  };
+
+  if (client.connected) subscribe();
+  const offConnect = onConnect(subscribe);
+
+  return () => {
+    offConnect();
+    subscription?.unsubscribe();
+  };
+}, []);
+```
+
+## Rules
+
+System-wide rules live in `.claude/rules/` and are loaded automatically:
+
+| File                | Covers                                                          |
+| ------------------- | --------------------------------------------------------------- |
+| `architecture.md`   | layers, dependency direction, feature modules, routing & access |
+| `data-and-state.md` | API layer, TanStack Query, Zustand, realtime                    |
+| `ui-and-forms.md`   | components, styling, forms, text & accessibility                |
+| `code-style.md`     | naming, TypeScript, imports, formatting, change scope           |
+| `git-workflow.md`   | branches, commits, verification, secrets                        |
+
+When existing code disagrees with a rule, write new code by the rule and leave unrelated legacy code alone unless asked to refactor it.
+
+## Project memory
+
+`.claude/memory/changelog.md` logs recorded changes, newest first, and is written by the `update-memory` skill. Read its latest entries when you need recent history or the reason behind a change. Git history has the full detail.
