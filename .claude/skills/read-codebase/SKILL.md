@@ -28,7 +28,7 @@ Bạn chỉ **đọc**. Không tạo/sửa file, không chạy lệnh làm đổ
 
 ## 1. Nạp bối cảnh
 
-1. Đọc `CLAUDE.md` và mọi file trong `.claude/rules/` — kiến trúc, layer, pattern chuẩn của dự án nằm ở đó. Nếu có `.claude/memory/changelog.md`, đọc vài mục trên cùng để biết thay đổi gần đây và lý do.
+1. Đọc `CLAUDE.md` và mọi file trong `.claude/rules/` — kiến trúc, layer, pattern chuẩn của dự án nằm ở đó. Nếu có `.claude/memory/changes/`, đọc vài file mới nhất (tên bắt đầu bằng ngày) để biết thay đổi gần đây và lý do.
 2. Lấy bối cảnh branch:
 
    ```bash
@@ -42,15 +42,15 @@ Bạn chỉ **đọc**. Không tạo/sửa file, không chạy lệnh làm đổ
 
 ## 2. Định vị code theo layer
 
-| Câu hỏi về…              | Bắt đầu từ                                                                                |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| Một trang / URL          | `src/app/<group>/<path>/page.tsx` → `src/features/<x>/components/pages/`                  |
-| Quyền truy cập, redirect | `src/shared/config/routes.ts` + `src/proxy.ts`                                            |
-| Dữ liệu của một màn hình | `src/features/<x>/hooks/` → `src/services/<domain>/<domain>-api.ts` + `<name>.key.ts`     |
-| Form, validate           | `src/features/<x>/schemas/` + `hooks/use-<name>-form.ts`                                  |
-| State toàn cục, realtime | `src/shared/stores/` (`websocket-store`, user, chat…)                                     |
-| UI dùng chung, layout    | `src/shared/components/`, `src/app/(user)/layout.tsx`, `src/app/(admin)/admin/layout.tsx` |
-| HTTP, token, refresh     | `src/services/core/`                                                                      |
+| Câu hỏi về…              | Bắt đầu từ                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| Một trang / URL          | `src/app/<group>/<path>/page.tsx` → `src/features/<x>/components/pages/`              |
+| Quyền truy cập, redirect | `src/shared/config/routes.ts` + `src/proxy.ts`                                        |
+| Dữ liệu của một màn hình | `src/features/<x>/hooks/` → `src/services/<domain>/<domain>-api.ts` + `<name>.key.ts` |
+| Form, validate           | `src/features/<x>/schemas/` + `hooks/use-<name>-form.ts`                              |
+| State toàn cục, realtime | `src/shared/stores/` (`websocket-store`, user, chat…)                                 |
+| UI dùng chung, layout    | `src/shared/components/`, `src/app/(user)/layout.tsx`, `src/app/(admin)/layout.tsx`   |
+| HTTP, token, refresh     | `src/services/core/`                                                                  |
 
 Lần theo import: Grep tên export để đi từ route → component → hook → API, thay vì đọc lan man. Đọc **trọn** các file nằm trên luồng chính; file phụ chỉ cần lướt.
 
@@ -58,7 +58,7 @@ Lần theo import: Grep tên export để đi từ route → component → hook 
 
 - Server hay Client Component (`"use client"`, `dynamic(..., { ssr: false })`).
 - Luồng dữ liệu: component → hook → hàm API → query key → cách cache được cập nhật sau mutation (`invalidateQueries` / `setQueryData`).
-- Đối chiếu với `.claude/rules/` và ghi lại chỗ lệch, ví dụ: `onSuccess` không kiểm `resp?.data`, query key viết inline, import `axios` ngoài `services/core`, feature import sâu vào feature khác, `shared` import từ `features`, fetch bằng `useEffect` + `useState`. Chỉ ghi chú — không sửa.
+- Đối chiếu với `.claude/rules/` và ghi lại chỗ lệch, ví dụ: `onSuccess` không kiểm `resp?.data`, query key viết inline, import `axios` ngoài `services/core`, feature import sâu vào feature khác (trừ `features/editor`, ngoại lệ có chủ đích), `shared` import từ `features`, fetch bằng `useEffect` + `useState`. Chỉ ghi chú — không sửa.
 
 ## 4. Báo cáo
 

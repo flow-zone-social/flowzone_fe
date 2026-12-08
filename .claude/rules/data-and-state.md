@@ -7,7 +7,7 @@
 - Reuse an existing `src/services/<domain>/` folder before creating a new one.
 - The wrappers **never throw**. On failure they resolve to the backend's error body (`{ statusCode, message }`) or `null`. Therefore:
   - don't wrap them in `try/catch`;
-  - treat a response as successful only when `resp?.data` is present (or `statusCode` is 2xx);
+  - treat a response as successful when `resp?.data` is present for endpoints that return data, or when `resp?.statusCode` is 2xx for endpoints typed `ApiResponse<null>` (their success body has `data: null`);
   - in `useMutation`, `onSuccess` also runs for failed requests — check the response before touching the cache or showing a success toast;
   - in `useQuery`, `isError` is not set by API errors — derive error state from the response.
 - Show the backend's `message` to the user when present, otherwise a Vietnamese fallback.
@@ -30,4 +30,4 @@
 ## Realtime (STOMP)
 
 - Use the single shared client from `shared/stores/websocket-store`; never create another `Client`.
-- Register subscriptions through its `onConnect` handler so they are recreated after every reconnect, and unsubscribe on cleanup.
+- Register subscriptions through its `onConnect` handler so they are recreated after every reconnect, and also subscribe right away when `client.connected` is already true — the `(user)` layout connects before widgets mount, and `onConnect` only fires on (re)connect. Unsubscribe on cleanup.

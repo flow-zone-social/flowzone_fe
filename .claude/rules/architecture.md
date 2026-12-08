@@ -15,6 +15,7 @@
 - `shared` may use `services`, but must not import from `features`. If `shared` needs something a feature owns, move that piece into `shared`. (A few legacy imports break this — don't add more.)
 - `services` must not import from `features`, and contains no React code.
 - A feature must not reach into another feature's internals. Use another feature only through its `index.ts` barrel; if you need more than the barrel offers, promote the code to `shared` (UI/state) or `services` (HTTP).
+  - One deliberate exception: `features/editor`, the shared Tiptap editor, has no barrel and is deep-imported by `admin`, `message` and `post` (`components/organisms/editor-root`, `hooks/use-app-editor`, `preset/post-editor`). Importing it that way is allowed; don't create other exceptions.
 - Import across folders with the `@/` alias (`@/*` → `src/*`). Relative imports only within the same feature.
 
 ## Feature modules

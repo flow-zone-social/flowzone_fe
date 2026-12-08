@@ -129,6 +129,8 @@ export function useBudgetForm(onCreated: () => void) {
 }
 ```
 
+If this form sits in a dialog that opens from inside another form, return `submit: isolateSubmit(submit)` instead (CLAUDE.md pattern 6) — otherwise its submit event bubbles up and submits the parent form too.
+
 ```tsx
 // src/features/budget/components/organisms/budget-form.tsx
 "use client";

@@ -26,20 +26,23 @@ allowed-tools:
 
 Bộ nhớ dự án gồm hai nơi, đều nằm trong repo:
 
-| File                              | Chứa                                                     | Ghi khi                                   |
-| --------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
-| `.claude/memory/changelog.md`     | Nhật ký thay đổi, mục mới nhất ở trên cùng               | Mỗi lần chạy skill có thay đổi mới        |
-| `CLAUDE.md`, `.claude/rules/*.md` | Kiến thức chung: stack, lệnh, cấu trúc, pattern, quy tắc | Chỉ khi thay đổi làm chúng sai hoặc thiếu |
+| Nơi                                         | Chứa                                                     | Ghi khi                                   |
+| ------------------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
+| `.claude/memory/changes/<ngày>-<branch>.md` | Một file cho mỗi lần ghi: thay đổi gì, vì sao, lưu ý     | Mỗi lần chạy skill có thay đổi mới        |
+| `CLAUDE.md`, `.claude/rules/*.md`           | Kiến thức chung: stack, lệnh, cấu trúc, pattern, quy tắc | Chỉ khi thay đổi làm chúng sai hoặc thiếu |
+
+Mỗi lần ghi là một file riêng nên hai branch không bao giờ sửa cùng một file, và merge không bị conflict.
 
 ## 1. Xác định phạm vi thay đổi
 
-1. Đọc `.claude/memory/changelog.md` nếu có. Lấy hash ở dòng `Commit:` của mục trên cùng → `<last>`.
-2. Chọn range:
-   - Đầu vào là range → dùng nó.
-   - Có `<last>` và `git merge-base --is-ancestor <last> HEAD` thành công → `<last>..HEAD`.
-   - Chưa có `<last>` (lần chạy đầu) hoặc `<last>` không còn là tổ tiên của HEAD (đã rebase) → `main...HEAD` khi đang ở branch khác `main`; ở `main` thì chỉ lấy thay đổi chưa commit.
-   - Luôn cộng thêm thay đổi chưa commit (staged, unstaged, untracked).
-3. Thu thập:
+1. Liệt kê `.claude/memory/changes/*.md`. Tên file bắt đầu bằng ngày `YYYY-MM-DD`, nên sort theo tên là sort theo thời gian. Đọc vài file mới nhất.
+2. Chọn range theo thứ tự dưới đây, dùng trường hợp đầu tiên khớp:
+   1. Đầu vào là range → dùng nó.
+   2. Đi từ file mới nhất về cũ, tìm file đầu tiên mà hash ở dòng `Commit:` thoả `git merge-base --is-ancestor <hash> HEAD` → range `<hash>..HEAD`.
+   3. Có file nhưng không hash nào là tổ tiên của HEAD (branch đã được squash hoặc rebase merge, hoặc commit đã bị amend/rebase) → lấy commit từ ngày của file mới nhất: `git log --since="<YYYY-MM-DD> 00:00" --oneline HEAD`. Range là `<commit cũ nhất trong danh sách>^..HEAD`. Không thu hẹp về chỉ thay đổi chưa commit khi HEAD đã có commit mới.
+   4. Chưa có file nào (lần chạy đầu) → `main...HEAD` khi đang ở branch khác `main`; ở `main` thì chỉ lấy thay đổi chưa commit.
+3. Luôn cộng thêm thay đổi chưa commit (staged, unstaged, untracked).
+4. Thu thập:
 
    ```bash
    git branch --show-current
@@ -50,10 +53,10 @@ Bộ nhớ dự án gồm hai nơi, đều nằm trong repo:
    git diff HEAD --stat
    ```
 
-   Sau đó đọc diff thật của các file quan trọng (`git diff <range> -- <file>`, `git diff HEAD -- <file>`); file untracked thì đọc trực tiếp.
+   Không có range commit (chỉ thay đổi chưa commit) thì bỏ hai lệnh có `<range>`. Sau đó đọc diff thật của các file quan trọng (`git diff <range> -- <file>`, `git diff HEAD -- <file>`); file untracked thì đọc trực tiếp.
 
-4. Bỏ qua thay đổi trong chính `.claude/memory/`. Nếu mục trên cùng được ghi khi còn "chưa commit", phần đã ghi ở đó không ghi lại — chỉ sửa mục đó khi nội dung thực sự khác đi.
-5. Không còn gì mới → báo "Không có thay đổi mới kể từ `<last>`" và dừng.
+5. Bỏ qua thay đổi trong chính `.claude/memory/`. So với các file đã có: thay đổi nào đã được ghi (nhất là file ghi khi còn "chưa commit") thì không ghi lại.
+6. Không còn gì mới → báo "Không có thay đổi mới" kèm range đã xét, và dừng.
 
 ## 2. Hiểu thay đổi
 
@@ -62,21 +65,14 @@ Bộ nhớ dự án gồm hai nơi, đều nằm trong repo:
 - Bỏ qua thay đổi chỉ format hoặc whitespace và nhiễu trong `yarn.lock`; nhưng vẫn ghi package được thêm, xoá hoặc nâng version.
 - Không có căn cứ cho lý do thì ghi "chưa rõ lý do" — không suy đoán.
 
-## 3. Ghi vào changelog
+## 3. Ghi file bộ nhớ
 
-Nếu `.claude/memory/changelog.md` chưa có, tạo với phần đầu:
-
-```markdown
-# Changelog — bộ nhớ dự án
-
-Nhật ký thay đổi do skill `update-memory` ghi. Mục mới nhất ở trên cùng; chi tiết đầy đủ xem git history.
-```
-
-Chèn mục mới ngay dưới phần đầu, theo đúng mẫu:
+Tạo `.claude/memory/changes/<YYYY-MM-DD>-<branch>.md`, đổi `/` trong tên branch thành `-` (ví dụ `2026-12-08-feat-budget.md`). Nếu file cùng tên đã có (cùng ngày, cùng branch), cập nhật file đó thay vì tạo file mới. Nội dung theo đúng mẫu:
 
 ```markdown
-## YYYY-MM-DD · <branch> · <tiêu đề ngắn>
+# <tiêu đề ngắn>
 
+Branch: <branch>
 Commit: <short hash của HEAD>[ + chưa commit]
 Range: <range đã dùng>
 
@@ -93,7 +89,7 @@ Range: <range đã dùng>
 **Tài liệu đã cập nhật:** <CLAUDE.md (mục …), .claude/rules/<file> — hoặc "Không">
 ```
 
-Mỗi mục khoảng 25 dòng trở xuống: tóm ý theo hành vi, không dán diff, không liệt kê từng dòng code.
+Mỗi file khoảng 25 dòng trở xuống: tóm ý theo hành vi, không dán diff, không liệt kê từng dòng code.
 
 ## 4. Đồng bộ CLAUDE.md và rules
 
@@ -104,7 +100,7 @@ Mỗi mục khoảng 25 dòng trở xuống: tóm ý theo hành vi, không dán 
 | Thêm, bỏ hoặc đổi vai trò một thư mục cấp layer (`src/*`, `features/<name>/<folder>`) | CLAUDE.md › Structure                                                                   |
 | Code được trích trong Common patterns đổi hình dạng                                   | Snippet tương ứng trong CLAUDE.md › Common patterns                                     |
 | Quy ước mới được thống nhất, hoặc quy ước cũ bị bỏ                                    | File phù hợp trong `.claude/rules/`                                                     |
-| Feature mới, màn hình mới, sửa lỗi                                                    | Không sửa CLAUDE.md — chỉ ghi changelog                                                 |
+| Feature mới, màn hình mới, sửa lỗi                                                    | Không sửa CLAUDE.md — chỉ ghi file bộ nhớ                                               |
 
 CLAUDE.md và `.claude/rules/` chỉ giữ quy tắc chung cho cả hệ thống — không thêm chi tiết riêng của từng feature.
 
@@ -112,4 +108,4 @@ CLAUDE.md và `.claude/rules/` chỉ giữ quy tắc chung cho cả hệ thống
 
 1. Chạy `npx prettier --write` cho các file `.md` vừa sửa.
 2. Không commit, không push — người dùng tự quyết.
-3. Báo lại: range đã dùng, từng file bộ nhớ đã sửa (một dòng mỗi file), và tiêu đề mục changelog vừa thêm.
+3. Báo lại: range đã dùng, từng file bộ nhớ đã tạo hoặc sửa (một dòng mỗi file), và tiêu đề vừa ghi.

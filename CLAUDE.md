@@ -36,10 +36,11 @@ yarn start        # serve the production build
 yarn check        # prettier --write + eslint --fix on ./src
 yarn lint         # eslint ./src
 yarn typecheck    # tsc --noEmit
-yarn analyze      # bundle analysis build
+yarn analyze      # next experimental-analyze — Turbopack bundle analyzer UI on :4000 (no build output)
 ```
 
 - Package manager is **yarn 1** only; ignore the stray `pnpm-workspace.yaml`.
+- `yarn check` rewrites every file under `src/`, and about 80 of them aren't Prettier-clean yet. Format only the files you changed (`npx prettier --write <files>`, `npx eslint --fix <files>`).
 - No test runner is configured. Verify with `yarn typecheck` and `yarn lint`, plus `yarn build` when touching routing, config or dependencies.
 - Environment variables are `NEXT_PUBLIC_*` in `.env` (API domain/version, WebSocket host/protocol, app URL/name, Google client ID).
 
@@ -53,7 +54,8 @@ src/
 │   ├── (auth)/              Guest-only pages (logged-in users are redirected away)
 │   ├── (user)/              Signed-in user pages; layout renders Sidebar/Header, loads the owner profile,
 │   │                        opens the WebSocket, shows the session-expired dialog
-│   └── (admin)/admin/       Admin-only pages; layout renders AdminSidebar
+│   └── (admin)/             Admin-only; layout.tsx renders AdminSidebar
+│       └── admin/           Admin pages (URL prefix /admin)
 ├── features/<name>/         One self-contained domain module per product feature
 │   ├── components/
 │   │   ├── atoms/           Smallest presentational pieces — no data access
@@ -208,7 +210,9 @@ export function useCreateFinTransaction() {
 }
 ```
 
-For instant UI, `setQueryData` on the list key first, then invalidate (see `prependToList` in the same file).
+`if (resp?.data)` fits endpoints that return an entity. Endpoints typed `ApiResponse<null>` (deletes, status changes, OTP, password) answer `data: null` on success — check for a 2xx `resp?.statusCode` there instead (see `features/admin/hooks/mutations/use-terms-of-service-mutations.ts`).
+
+For instant UI on a plain list (`ApiResponse<T[]>`), `setQueryData` first, then invalidate — see `prependToList` in the same file. It doesn't fit infinite lists: there, update `pages[0].data.items` in the infinite data instead.
 
 ### 6. Form: Zod schema + `use-<name>-form` hook
 
@@ -242,11 +246,13 @@ export function useTransactionForm(onCreated: () => void) {
     onCreated();
   });
 
-  return { form, submit, isSubmitting: form.formState.isSubmitting };
+  // A child dialog's form is portaled but stays inside the parent form's React tree,
+  // so its submit would also submit the parent — isolateSubmit stops the propagation.
+  return { form, submit: isolateSubmit(submit), isSubmitting: form.formState.isSubmitting };
 }
 ```
 
-The form component only renders fields and calls `submit`; uploads go through `uploadFiles` (`services/media`) before the create call.
+`isolateSubmit` lives in `features/finance/utils/finance-utils.ts`; a second feature that needs it should move it to `shared/utils/`. The form component only renders fields and calls `submit`; uploads go through `uploadFiles` (`services/media`) before the create call.
 
 ### 7. Zustand store for UI state
 
@@ -326,4 +332,4 @@ When existing code disagrees with a rule, write new code by the rule and leave u
 
 ## Project memory
 
-`.claude/memory/changelog.md` logs recorded changes, newest first, and is written by the `update-memory` skill. Read its latest entries when you need recent history or the reason behind a change. Git history has the full detail.
+`.claude/memory/changes/` holds one file per recorded change set, named `YYYY-MM-DD-<branch>.md` and written by the `update-memory` skill. Read the newest few files when you need recent history or the reason behind a change. Git history has the full detail.

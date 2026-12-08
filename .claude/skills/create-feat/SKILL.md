@@ -61,7 +61,7 @@ Copy the shapes in **templates.md** (worked example `budget`), renaming every `b
 
 ## 4. Verify
 
-1. `yarn check`
+1. `npx prettier --write <files>` and `npx eslint --fix <files>` on the files you created or edited — not `yarn check`, which reformats unrelated files.
 2. `yarn typecheck` and `yarn lint` — the new files must have zero errors. Errors in files you didn't touch: report them, don't fix them.
 3. Re-read the checklist in Common mistakes against what you wrote.
 
@@ -76,14 +76,14 @@ Tell the user, in this order:
 
 ## Common mistakes
 
-| Mistake                                                     | Correct                                                               |
-| ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| `page.tsx` added, route missing from `ROUTES` / access list | Page is reachable without the right session — always edit `routes.ts` |
-| `onSuccess` invalidates without checking the response       | API wrappers never throw: guard with `if (resp?.data)`                |
-| Error state read from `query.isError`                       | Never set by API errors — derive from the response                    |
-| Inline query-key arrays                                     | Only `<name>Keys` from `<name>.key.ts`                                |
-| Barrel exports hooks / types / stores                       | `index.ts` exports the page component only                            |
-| Route params passed as page props                           | Read with `useParams` / `useSearchParams` inside the feature          |
-| Hardcoded `"/budget"` in components or nav                  | `ROUTES.BUDGET`                                                       |
-| Dialog-open state put in a Zustand store                    | `useState` unless another component needs it                          |
-| Guessed endpoints presented as real                         | Always list placeholders in the report                                |
+| Mistake                                                     | Correct                                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `page.tsx` added, route missing from `ROUTES` / access list | Page is reachable without the right session — always edit `routes.ts`                                                                            |
+| `onSuccess` invalidates without checking the response       | API wrappers never throw: guard with `if (resp?.data)`; for `ApiResponse<null>` endpoints (delete, status change) check a 2xx `resp?.statusCode` |
+| Error state read from `query.isError`                       | Never set by API errors — derive from the response                                                                                               |
+| Inline query-key arrays                                     | Only `<name>Keys` from `<name>.key.ts`                                                                                                           |
+| Barrel exports hooks / types / stores                       | `index.ts` exports the page component only                                                                                                       |
+| Route params passed as page props                           | Read with `useParams` / `useSearchParams` inside the feature                                                                                     |
+| Hardcoded `"/budget"` in components or nav                  | `ROUTES.BUDGET`                                                                                                                                  |
+| Dialog-open state put in a Zustand store                    | `useState` unless another component needs it                                                                                                     |
+| Guessed endpoints presented as real                         | Always list placeholders in the report                                                                                                           |

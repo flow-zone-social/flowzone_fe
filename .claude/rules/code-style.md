@@ -23,7 +23,8 @@
 ## Formatting & lint
 
 - Prettier is the formatter (100 columns, double quotes, semicolons, trailing commas, LF); ESLint (`eslint-config-next`, `jsx-a11y`) is the linter. Don't fight either with manual formatting or disable comments.
-- Run `yarn check` before finishing. Changed code must pass `yarn lint` and `yarn typecheck` with no new errors or warnings.
+- Format only the files you changed: `npx prettier --write <files>` and `npx eslint --fix <files>`. Don't run `yarn check`, `yarn format` or `yarn lint:fix` — they rewrite all of `src/`, where about 80 files aren't Prettier-clean yet; reformatting those belongs in its own commit.
+- Changed code must pass `yarn lint` and `yarn typecheck` with no new errors or warnings.
 - Don't leave debug `console.*` calls behind.
 
 ## Comments & scope
